@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: explore-china
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: node server/index.cjs
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: NPM_CONFIG_PRODUCTION
+        value: false
+    healthCheckPath: /api/products?limit=1

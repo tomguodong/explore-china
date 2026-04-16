@@ -1,0 +1,377 @@
+.page {
+  padding-top: 80px;
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ===== Page Title ===== */
+.pageTitle {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text);
+  padding: 32px 0 24px;
+}
+
+/* ===== Empty State ===== */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 120px 20px;
+  text-align: center;
+}
+
+.emptyState svg {
+  color: var(--color-text-light);
+  opacity: 0.5;
+}
+
+.emptyState h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--color-text);
+}
+
+.emptyState p {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.emptyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #C41E3A, #9B1830);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  margin-top: 8px;
+}
+
+.emptyBtn:hover {
+  box-shadow: 0 8px 24px rgba(196, 30, 58, 0.3);
+  transform: translateY(-2px);
+}
+
+/* ===== Cart List ===== */
+.cartList {
+  background: var(--color-white);
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.cartHeader {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 60px;
+  gap: 16px;
+  padding: 16px 24px;
+  background: var(--color-bg);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cartRow {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 60px;
+  gap: 16px;
+  padding: 20px 24px;
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  transition: background 0.2s ease;
+}
+
+.cartRow:hover {
+  background: rgba(196, 30, 58, 0.02);
+}
+
+/* ===== Columns ===== */
+.colProduct {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.itemImage {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+}
+
+.itemImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.itemPlaceholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: #C41E3A;
+  opacity: 0.3;
+}
+
+.itemName {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.itemName:hover {
+  color: #C41E3A;
+}
+
+.colPrice {
+  text-align: center;
+}
+
+.price {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.colQuantity {
+  display: flex;
+  justify-content: center;
+}
+
+.quantitySelector {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.qtyBtn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.qtyBtn:hover:not(:disabled) {
+  background: rgba(196, 30, 58, 0.08);
+  color: #C41E3A;
+}
+
+.qtyBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.qtyValue {
+  width: 40px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+}
+
+.colSubtotal {
+  text-align: center;
+}
+
+.subtotal {
+  font-size: 16px;
+  font-weight: 700;
+  color: #C41E3A;
+}
+
+.colAction {
+  display: flex;
+  justify-content: center;
+}
+
+.deleteBtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--color-text-light);
+  transition: all 0.2s ease;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.deleteBtn:hover {
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+}
+
+/* ===== Checkout Bar ===== */
+.checkoutBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+  background: var(--color-white);
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.checkoutInfo {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.checkoutCount {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.checkoutCount strong {
+  color: var(--color-text);
+}
+
+.checkoutTotal {
+  font-size: 16px;
+  color: var(--color-text);
+}
+
+.totalPrice {
+  font-size: 24px;
+  font-weight: 800;
+  color: #C41E3A;
+}
+
+.checkoutBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 40px;
+  background: linear-gradient(135deg, #C41E3A, #9B1830);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.checkoutBtn:hover {
+  box-shadow: 0 8px 24px rgba(196, 30, 58, 0.3);
+  transform: translateY(-2px);
+}
+
+/* ===== Loading ===== */
+.loading {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .cartHeader {
+    display: none;
+  }
+
+  .cartRow {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px 20px;
+  }
+
+  .colProduct {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .colPrice,
+  .colQuantity,
+  .colSubtotal,
+  .colAction {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .colPrice::before {
+    content: '单价：';
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .colQuantity::before {
+    content: '数量：';
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .colSubtotal::before {
+    content: '小计：';
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .checkoutBar {
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .checkoutInfo {
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .checkoutBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}

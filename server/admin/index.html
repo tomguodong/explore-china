@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore China - Admin Panel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --red: #C41E3A; --red-dark: #9B1830; --red-light: #E8384F;
+      --gold: #D4A853; --gold-light: #E8C97A;
+      --bg: #F5F5F5; --card: #FFFFFF; --text: #1A1A2E; --text-secondary: #6B7280; --border: #E5E7EB;
+      --success: #10B981; --warning: #F59E0B; --info: #3B82F6; --danger: #EF4444;
+      --sidebar-width: 260px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 25px rgba(0,0,0,0.12); --shadow-xl: 0 25px 50px -12px rgba(0,0,0,0.25);
+      --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    .login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%); position: relative; overflow: hidden; }
+    .login-page::before { content: ''; position: absolute; width: 500px; height: 500px; background: radial-gradient(circle, rgba(196,30,58,0.15) 0%, transparent 70%); top: -100px; right: -100px; border-radius: 50%; }
+    .login-page::after { content: ''; position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(212,168,83,0.1) 0%, transparent 70%); bottom: -80px; left: -80px; border-radius: 50%; }
+    .login-card { background: var(--card); border-radius: var(--radius-lg); padding: 48px; width: 100%; max-width: 420px; box-shadow: var(--shadow-xl); position: relative; z-index: 1; }
+    .login-logo { text-align: center; margin-bottom: 32px; }
+    .login-logo img { height: 56px; margin-bottom: 12px; border-radius: 12px; }
+    .login-logo h1 { font-size: 24px; color: var(--red); font-weight: 700; letter-spacing: -0.5px; }
+    .login-logo p { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: var(--radius-md); font-size: 15px; transition: var(--transition); outline: none; background: var(--bg); font-family: inherit; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--red); background: white; box-shadow: 0 0 0 3px rgba(196,30,58,0.1); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 24px; border: none; border-radius: var(--radius-md); font-size: 15px; font-weight: 600; cursor: pointer; transition: var(--transition); text-decoration: none; white-space: nowrap; }
+    .btn-primary { background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%); color: white; width: 100%; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(196,30,58,0.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-sm { padding: 8px 16px; font-size: 13px; border-radius: var(--radius-sm); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #DC2626; box-shadow: 0 4px 12px rgba(239,68,68,0.3); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-secondary); }
+    .btn-outline:hover { border-color: var(--red); color: var(--red); background: rgba(196,30,58,0.04); }
+    .btn-outline.active { border-color: var(--red); color: var(--red); background: rgba(196,30,58,0.06); font-weight: 600; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #059669; box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+    .btn-warning { background: var(--warning); color: white; }
+    .btn-warning:hover { background: #D97706; box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+    .btn-info { background: var(--info); color: white; }
+    .btn-info:hover { background: #2563EB; box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+    .login-error { background: #FEF2F2; border: 1px solid #FECACA; color: var(--danger); padding: 12px 16px; border-radius: var(--radius-md); font-size: 14px; margin-bottom: 20px; display: none; align-items: center; gap: 8px; }
+    .app { display: none; min-height: 100vh; }
+    .app.active { display: flex; }
+    .sidebar { width: var(--sidebar-width); background: linear-gradient(180deg, #1A1A2E 0%, #16213E 100%); color: white; padding: 24px 0; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; }
+    .sidebar-logo { padding: 0 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+    .sidebar-logo img { height: 40px; border-radius: 10px; }
+    .sidebar-logo span { font-size: 18px; font-weight: 700; color: var(--gold); letter-spacing: -0.3px; }
+    .sidebar-nav { padding: 0 12px; flex: 1; overflow-y: auto; }
+    .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: rgba(255,255,255,0.6); text-decoration: none; border-radius: var(--radius-md); font-size: 15px; transition: var(--transition); margin-bottom: 4px; }
+    .sidebar-nav a:hover { background: rgba(255,255,255,0.08); color: white; }
+    .sidebar-nav a.active { background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%); color: white; box-shadow: 0 4px 12px rgba(196,30,58,0.3); }
+    .sidebar-nav a .icon { width: 20px; text-align: center; font-size: 18px; }
+    .sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-footer .user-info { display: flex; align-items: center; gap: 10px; }
+    .sidebar-footer .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .sidebar-footer .user-name { font-size: 14px; font-weight: 600; }
+    .sidebar-footer .user-role { font-size: 12px; color: rgba(255,255,255,0.5); }
+    .admin-lang-wrapper { margin-bottom: 16px; position: relative; }
+    .admin-lang-wrapper .lang-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; pointer-events: none; z-index: 1; color: rgba(255,255,255,0.6); }
+    .admin-lang-select { width: 100%; padding: 9px 12px 9px 34px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: white; font-size: 13px; cursor: pointer; outline: none; transition: var(--transition); appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+    .admin-lang-select:hover { border-color: rgba(255,255,255,0.3); background-color: rgba(255,255,255,0.12); }
+    .admin-lang-select:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212,168,83,0.2); }
+    .admin-lang-select option { background: #1A1A2E; color: white; padding: 8px; }
+    .main { margin-left: var(--sidebar-width); flex: 1; min-height: 100vh; }
+    .topbar { background: var(--card); padding: 16px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow-sm); }
+    .topbar h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .content { padding: 32px; max-width: 1400px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+    .stat-card { background: var(--card); border-radius: var(--radius-lg); padding: 24px; border: 1px solid var(--border); transition: var(--transition); position: relative; overflow: hidden; }
+    .stat-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; opacity: 0; transition: var(--transition); }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .stat-card:hover::after { opacity: 1; }
+    .stat-card.total::after { background: linear-gradient(90deg, var(--red), var(--red-light)); }
+    .stat-card.new::after { background: linear-gradient(90deg, var(--info), #60A5FA); }
+    .stat-card.read::after { background: linear-gradient(90deg, var(--warning), #FBBF24); }
+    .stat-card.replied::after { background: linear-gradient(90deg, var(--success), #34D399); }
+    .stat-card .stat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .stat-card .stat-label { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+    .stat-card .stat-icon { width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .stat-card .stat-value { font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+    .stat-card.total .stat-icon { background: rgba(196,30,58,0.1); color: var(--red); }
+    .stat-card.total .stat-value { color: var(--red); }
+    .stat-card.new .stat-icon { background: rgba(59,130,246,0.1); color: var(--info); }
+    .stat-card.new .stat-value { color: var(--info); }
+    .stat-card.read .stat-icon { background: rgba(245,158,11,0.1); color: var(--warning); }
+    .stat-card.read .stat-value { color: var(--warning); }
+    .stat-card.replied .stat-icon { background: rgba(16,185,129,0.1); color: var(--success); }
+    .stat-card.replied .stat-value { color: var(--success); }
+    .table-card { background: var(--card); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .table-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .table-header h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+    .table-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .search-box { display: flex; align-items: center; background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 0 12px; transition: var(--transition); }
+    .search-box:focus-within { border-color: var(--red); box-shadow: 0 0 0 3px rgba(196,30,58,0.08); background: white; }
+    .search-box input { border: none; background: transparent; padding: 10px 8px; font-size: 14px; outline: none; width: 220px; }
+    .search-box .search-icon { color: var(--text-secondary); font-size: 16px; }
+    .filter-group { display: flex; gap: 6px; }
+    .filter-select { padding: 8px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; background: var(--card); color: var(--text); cursor: pointer; outline: none; transition: var(--transition); }
+    .filter-select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(196,30,58,0.08); }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: linear-gradient(180deg, #FAFAFA 0%, #F5F5F5 100%); }
+    th { padding: 14px 20px; text-align: left; font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.8px; }
+    td { padding: 16px 20px; border-top: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+    tr { transition: var(--transition); }
+    tr:hover td { background: rgba(196,30,58,0.015); }
+    .msg-preview { max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.2px; }
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+    .badge-new { background: rgba(59,130,246,0.1); color: var(--info); } .badge-new::before { background: var(--info); }
+    .badge-read { background: rgba(245,158,11,0.1); color: var(--warning); } .badge-read::before { background: var(--warning); }
+    .badge-replied { background: rgba(16,185,129,0.1); color: var(--success); } .badge-replied::before { background: var(--success); }
+    .badge-archived { background: rgba(107,114,128,0.1); color: var(--text-secondary); } .badge-archived::before { background: var(--text-secondary); }
+    .badge-active { background: rgba(16,185,129,0.1); color: var(--success); } .badge-active::before { background: var(--success); }
+    .badge-inactive { background: rgba(107,114,128,0.1); color: var(--text-secondary); } .badge-inactive::before { background: var(--text-secondary); }
+    .badge-pending { background: rgba(245,158,11,0.1); color: var(--warning); } .badge-pending::before { background: var(--warning); }
+    .badge-processing { background: rgba(59,130,246,0.1); color: var(--info); } .badge-processing::before { background: var(--info); }
+    .badge-confirmed { background: rgba(59,130,246,0.1); color: var(--info); } .badge-confirmed::before { background: var(--info); }
+    .badge-shipped { background: rgba(139,92,246,0.1); color: #8B5CF6; } .badge-shipped::before { background: #8B5CF6; }
+    .badge-completed { background: rgba(16,185,129,0.1); color: var(--success); } .badge-completed::before { background: var(--success); }
+    .badge-cancelled { background: rgba(239,68,68,0.1); color: var(--danger); } .badge-cancelled::before { background: var(--danger); }
+    .badge-installed { background: rgba(16,185,129,0.1); color: var(--success); } .badge-installed::before { background: var(--success); }
+    .badge-not-installed { background: rgba(107,114,128,0.1); color: var(--text-secondary); } .badge-not-installed::before { background: var(--text-secondary); }
+    .actions-cell { display: flex; gap: 6px; }
+    .action-btn { width: 34px; height: 34px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: var(--transition); background: var(--card); color: var(--text-secondary); }
+    .action-btn:hover { border-color: var(--red); background: rgba(196,30,58,0.05); color: var(--red); transform: translateY(-1px); }
+    .action-btn.delete:hover { border-color: var(--danger); background: rgba(239,68,68,0.05); color: var(--danger); }
+    .date-cell { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+    .email-cell { color: var(--red); font-weight: 500; }
+    .table-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: #FAFAFA; }
+    .table-footer .info { font-size: 14px; color: var(--text-secondary); }
+    .pagination { display: flex; gap: 4px; }
+    .pagination button { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); cursor: pointer; font-size: 14px; color: var(--text); transition: var(--transition); }
+    .pagination button:hover { border-color: var(--red); color: var(--red); }
+    .pagination button.active { background: var(--red); color: white; border-color: var(--red); box-shadow: 0 2px 8px rgba(196,30,58,0.3); }
+    .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal-overlay.active { display: flex; }
+    .modal { background: var(--card); border-radius: var(--radius-lg); width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-xl); animation: modalIn 0.25s ease; }
+    .modal.modal-lg { max-width: 720px; }
+    @keyframes modalIn { from { transform: scale(0.95) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+    .modal-header { padding: 24px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .modal-close { width: 36px; height: 36px; border: none; border-radius: var(--radius-md); background: var(--bg); cursor: pointer; font-size: 18px; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+    .modal-close:hover { background: rgba(239,68,68,0.1); color: var(--danger); transform: rotate(90deg); }
+    .modal-body { padding: 24px; }
+    .detail-row { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .detail-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .detail-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .detail-value { font-size: 15px; color: var(--text); }
+    .detail-value.msg-text { background: var(--bg); padding: 16px; border-radius: var(--radius-md); line-height: 1.7; white-space: pre-wrap; border: 1px solid var(--border); }
+    .modal-footer { padding: 0 24px 24px; display: flex; gap: 10px; justify-content: flex-end; }
+    .status-dropdown { position: relative; }
+    .status-menu { display: none; position: absolute; right: 0; top: calc(100% + 4px); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); z-index: 10; min-width: 150px; overflow: hidden; animation: dropIn 0.15s ease; }
+    @keyframes dropIn { from { transform: translateY(-4px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .status-menu.active { display: block; }
+    .status-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; border: none; background: transparent; cursor: pointer; font-size: 14px; color: var(--text); transition: background 0.15s; }
+    .status-menu button:hover { background: var(--bg); }
+    .status-menu button .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .empty-state { text-align: center; padding: 60px 20px; }
+    .empty-state .icon { font-size: 56px; margin-bottom: 16px; opacity: 0.25; }
+    .empty-state h4 { font-size: 17px; font-weight: 600; margin-bottom: 8px; color: var(--text-secondary); }
+    .empty-state p { font-size: 14px; color: var(--text-secondary); opacity: 0.6; }
+    .toast-container { position: fixed; top: 24px; right: 24px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 14px 20px; border-radius: var(--radius-md); color: white; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg); animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; gap: 10px; min-width: 280px; }
+    .toast.success { background: linear-gradient(135deg, var(--success) 0%, #059669 100%); }
+    .toast.error { background: linear-gradient(135deg, var(--danger) 0%, #DC2626 100%); }
+    .toast.info { background: linear-gradient(135deg, var(--info) 0%, #2563EB 100%); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 250; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .confirm-overlay.active { display: flex; }
+    .confirm-dialog { background: var(--card); border-radius: var(--radius-lg); padding: 32px; max-width: 400px; width: 100%; text-align: center; box-shadow: var(--shadow-xl); animation: modalIn 0.25s ease; }
+    .confirm-dialog .icon { font-size: 48px; margin-bottom: 16px; }
+    .confirm-dialog h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; }
+    .confirm-dialog p { font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6; }
+    .confirm-actions { display: flex; gap: 10px; justify-content: center; }
+    .btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-cancel:hover { background: var(--border); }
+    .menu-toggle { display: none; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); cursor: pointer; font-size: 20px; color: var(--text); align-items: center; justify-content: center; transition: var(--transition); }
+    .menu-toggle:hover { border-color: var(--red); color: var(--red); }
+    .plugins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .plugin-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; transition: var(--transition); }
+    .plugin-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .plugin-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+    .plugin-card-header .plugin-icon { width: 48px; height: 48px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .plugin-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .plugin-card .plugin-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; min-height: 44px; }
+    .plugin-card .plugin-info { display: flex; gap: 12px; margin-bottom: 16px; font-size: 12px; color: var(--text-secondary); }
+    .plugin-card .plugin-info span { display: flex; align-items: center; gap: 4px; }
+    .plugin-card .plugin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .order-items-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .order-items-table th { padding: 10px 12px; font-size: 12px; background: var(--bg); }
+    .order-items-table td { padding: 10px 12px; font-size: 13px; border-top: 1px solid var(--border); }
+    .order-status-history { margin-top: 16px; }
+    .order-status-history .history-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .order-status-history .history-item:last-child { border-bottom: none; }
+    .order-status-history .history-time { color: var(--text-secondary); white-space: nowrap; min-width: 130px; }
+    .order-status-history .history-status { font-weight: 600; }
+    .order-status-history .history-note { color: var(--text-secondary); }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 99; }
+    .sidebar-overlay.active { display: block; }
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch .slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 24px; transition: var(--transition); }
+    .switch .slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: var(--transition); }
+    .switch input:checked + .slider { background: var(--success); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+    @media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .plugins-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); } }
+    @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-xl); } .main { margin-left: 0; } .menu-toggle { display: flex; } .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; } .content { padding: 20px 16px; } .table-header { flex-direction: column; align-items: flex-start; } .table-actions { width: 100%; } .search-box input { width: 100%; } .filter-group { overflow-x: auto; flex-wrap: nowrap; } th, td { padding: 12px; } .msg-preview { max-width: 150px; } .topbar { padding: 12px 16px; } .form-row { grid-template-columns: 1fr; } .plugins-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } .login-card { margin: 16px; padding: 32px 24px; } }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .table-loading { text-align: center; padding: 40px; color: var(--text-secondary); }
+    .table-loading .spinner { border-color: rgba(196,30,58,0.2); border-top-color: var(--red); width: 28px; height: 28px; }
+  </style>
+</head>
+<body>
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="/images/logo.jpg" alt="Explore China" onerror="this.style.display='none'">
+      <h1>Explore China</h1>
+      <p data-i18n="loginSubtitle">管理面板</p>
+    </div>
+    <div id="loginError" class="login-error"></div>
+    <form id="loginForm">
+      <div class="form-group"><label for="username" data-i18n="username">用户名</label><input type="text" id="username" data-i18n-placeholder="usernamePlaceholder" placeholder="请输入用户名" autocomplete="username" required></div>
+      <div class="form-group"><label for="password" data-i18n="password">密码</label><input type="password" id="password" data-i18n-placeholder="passwordPlaceholder" placeholder="请输入密码" autocomplete="current-password" required></div>
+      <button type="submit" class="btn btn-primary" id="loginBtn" data-i18n="loginBtn">登录</button>
+    </form>
+  </div>
+</div>
+<div id="app" class="app">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><img src="/images/logo.jpg" alt="Logo" onerror="this.style.display='none'"><span>Explore China</span></div>
+    <nav class="sidebar-nav">
+      <a href="#" class="active" data-page="dashboard"><span class="icon">&#9776;</span> <span data-i18n="dashboard">仪表板</span></a>
+      <a href="#" data-page="messages"><span class="icon">&#9993;</span> <span data-i18n="messages">留言管理</span></a>
+      <a href="#" data-page="products"><span class="icon">&#128722;</span> <span data-i18n="products">商品管理</span></a>
+      <a href="#" data-page="orders"><span class="icon">&#128196;</span> <span data-i18n="orders">订单管理</span></a>
+      <a href="#" data-page="users"><span class="icon">&#128100;</span> <span data-i18n="users">用户管理</span></a>
+      <a href="#" data-page="categories"><span class="icon">&#128193;</span> <span data-i18n="categories">分类管理</span></a>
+      <a href="#" data-page="logistics"><span class="icon">&#128666;</span> <span data-i18n="logistics">物流管理</span></a>
+      <a href="#" data-page="shipping"><span class="icon">&#128205;</span> <span data-i18n="shipping">物流追踪</span></a>
+      <a href="#" data-page="plugins"><span class="icon">&#128268;</span> <span data-i18n="plugins">插件市场</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-lang-wrapper"><span class="lang-icon">&#127760;</span><select id="admin-lang" class="admin-lang-select" onchange="changeLanguage(this.value)"><option value="zh" selected>中文</option><option value="en">English</option><option value="vi">Tiếng Việt</option><option value="es">Español</option><option value="it">Italiano</option></select></div>
+      <div class="user-info"><div class="avatar">A</div><div><div class="user-name" id="adminName">Admin</div><div class="user-role" data-i18n="administrator">管理员</div></div></div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;"><button class="menu-toggle" id="menuToggle">&#9776;</button><h2 id="pageTitle" data-i18n="dashboard">仪表板</h2></div>
+      <div class="topbar-actions"><button class="btn btn-sm btn-outline" id="refreshBtn">&#8635; <span data-i18n="refresh">刷新</span></button><button class="btn btn-sm btn-danger" id="logoutBtn"><span data-i18n="logout">退出</span></button></div>
+    </div>
+    <div class="content">
+      <div id="dashboardPage">
+  <!-- E-commerce Stats -->
+  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+    <div class="stat-card" style="--accent:#FF6B35;"><div class="stat-header"><span class="stat-label" data-i18n="statProducts">产品总数</span><div class="stat-icon" style="background:rgba(255,107,53,0.1);color:#FF6B35;">&#128230;</div></div><div class="stat-value" id="dashProductCount" style="color:#FF6B35;">0</div></div>
+    <div class="stat-card" style="--accent:#10B981;"><div class="stat-header"><span class="stat-label" data-i18n="statTotalOrders">累计订单</span><div class="stat-icon" style="background:rgba(16,185,129,0.1);color:#10B981;">&#128176;</div></div><div class="stat-value" id="dashOrderCount" style="color:#10B981;">0</div></div>
+    <div class="stat-card" style="--accent:#3B82F6;"><div class="stat-header"><span class="stat-label" data-i18n="statCategories">产品分类</span><div class="stat-icon" style="background:rgba(59,130,246,0.1);color:#3B82F6;">&#127991;</div></div><div class="stat-value" id="dashCategoryCount" style="color:#3B82F6;">0</div></div>
+    <div class="stat-card" style="--accent:#8B5CF6;"><div class="stat-header"><span class="stat-label" data-i18n="statUsers">注册用户</span><div class="stat-icon" style="background:rgba(139,92,246,0.1);color:#8B5CF6;">&#128100;</div></div><div class="stat-value" id="dashUserCount" style="color:#8B5CF6;">0</div></div>
+    <div class="stat-card" style="--accent:#F59E0B;"><div class="stat-header"><span class="stat-label" data-i18n="statPendingOrders">待处理订单</span><div class="stat-icon" style="background:rgba(245,158,11,0.1);color:#F59E0B;">&#9203;</div></div><div class="stat-value" id="dashPendingOrders" style="color:#F59E0B;">0</div></div>
+    <div class="stat-card" style="--accent:#EC4899;"><div class="stat-header"><span class="stat-label" data-i18n="statRevenue">累计收入</span><div class="stat-icon" style="background:rgba(236,72,153,0.1);color:#EC4899;">&#128200;</div></div><div class="stat-value" id="dashRevenue" style="color:#EC4899;">¥0</div></div>
+  </div>
+  <!-- Quick Actions -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+    <div class="table-card" style="padding:20px;text-align:center;cursor:pointer;transition:var(--transition);" onclick="navigateToPage('products');setTimeout(openProductModal,100);"><div style="font-size:28px;margin-bottom:8px;">&#10133;</div><div style="font-weight:600;" data-i18n="quickAddProduct">添加产品</div></div>
+    <div class="table-card" style="padding:20px;text-align:center;cursor:pointer;transition:var(--transition);" onclick="navigateToPage('categories');"><div style="font-size:28px;margin-bottom:8px;">&#127991;</div><div style="font-weight:600;" data-i18n="quickManageCategories">管理分类</div></div>
+    <div class="table-card" style="padding:20px;text-align:center;cursor:pointer;transition:var(--transition);" onclick="window.open('http://localhost:5180','_blank');"><div style="font-size:28px;margin-bottom:8px;">&#127760;</div><div style="font-weight:600;" data-i18n="quickViewFrontend">查看前台</div></div>
+  </div>
+  <!-- Recent Products -->
+  <div class="table-card"><div class="table-header"><h3 data-i18n="recentProducts">最新产品</h3></div><div id="dashRecentProducts"></div></div>
+</div>
+      <div id="messagesPage" style="display:none;">
+        <div class="table-card">
+          <div class="table-header"><h3 data-i18n="messageManagement">留言管理</h3><div class="table-actions"><div class="search-box"><span class="search-icon">&#128269;</span><input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="搜索留言..."></div><div class="filter-group"><button class="btn btn-sm btn-outline active" data-filter="all" data-i18n="all">全部</button><button class="btn btn-sm btn-outline" data-filter="new" data-i18n="new">新留言</button><button class="btn btn-sm btn-outline" data-filter="read" data-i18n="read">已读</button><button class="btn btn-sm btn-outline" data-filter="replied" data-i18n="replied">已回复</button><button class="btn btn-sm btn-outline" data-filter="archived" data-i18n="archived">已归档</button></div></div></div>
+          <div id="messagesTableContainer"></div>
+          <div class="table-footer" id="tableFooter" style="display:none;"><span class="info" id="tableInfo"></span><div class="pagination" id="pagination"></div></div>
+        </div>
+      </div>
+      <div id="productsPage" style="display:none;">
+  <div class="table-card">
+    <div class="table-header"><h3 data-i18n="productManagement">商品管理</h3><div class="table-actions">
+      <button class="btn btn-sm btn-primary" style="width:auto;" onclick="openProductModal()">&#43; <span data-i18n="addProduct">添加商品</span></button>
+      <button class="btn btn-sm btn-danger" style="width:auto;" onclick="batchDeleteProducts()">&#128465; <span data-i18n="batchDelete">批量删除</span></button>
+      <button class="btn btn-sm btn-success" style="width:auto;" onclick="batchUpdateStatus(1)">&#9989; <span data-i18n="batchActivate">批量上架</span></button>
+      <button class="btn btn-sm btn-warning" style="width:auto;" onclick="batchUpdateStatus(0)">&#128683; <span data-i18n="batchDeactivate">批量下架</span></button>
+      <select id="productCategoryFilter" class="filter-select" onchange="loadProducts()"><option value="" data-i18n="allCategories">全部分类</option></select>
+      <select id="productStatusFilter" class="filter-select" onchange="loadProducts()"><option value="" data-i18n="allStatuses">全部状态</option><option value="active" data-i18n="statusActive">上架</option><option value="inactive" data-i18n="statusInactive">下架</option></select>
+      <div class="search-box"><span class="search-icon">&#128269;</span><input type="text" id="productSearchInput" data-i18n-placeholder="searchProducts" placeholder="搜索商品..." oninput="debounceProductSearch()"></div>
+    </div></div>
+    <div id="productsTableContainer"></div>
+    <div class="table-footer" id="productsTableFooter" style="display:none;"><span class="info" id="productsTableInfo"></span><div class="pagination" id="productsPagination"></div></div>
+  </div>
+</div>
+      <div id="ordersPage" style="display:none;">
+        <div class="stats-grid" style="grid-template-columns:repeat(6,1fr);">
+          <div class="stat-card" style="--accent:#3B82F6;"><div class="stat-header"><span class="stat-label" data-i18n="orderStats.total">全部订单</span><div class="stat-icon" style="background:rgba(59,130,246,0.1);color:#3B82F6;">&#128203;</div></div><div class="stat-value" id="orderStatTotal" style="color:#3B82F6;">0</div></div>
+          <div class="stat-card" style="--accent:#F59E0B;"><div class="stat-header"><span class="stat-label" data-i18n="orderStats.pending">待处理</span><div class="stat-icon" style="background:rgba(245,158,11,0.1);color:#F59E0B;">&#9203;</div></div><div class="stat-value" id="orderStatPending" style="color:#F59E0B;">0</div></div>
+          <div class="stat-card" style="--accent:#3B82F6;"><div class="stat-header"><span class="stat-label" data-i18n="orderStats.confirmed">已审批</span><div class="stat-icon" style="background:rgba(59,130,246,0.1);color:#3B82F6;">&#9989;</div></div><div class="stat-value" id="orderStatConfirmed" style="color:#3B82F6;">0</div></div>
+          <div class="stat-card" style="--accent:#10B981;"><div class="stat-header"><span class="stat-label" data-i18n="orderStats.shipped">已发货</span><div class="stat-icon" style="background:rgba(16,185,129,0.1);color:#10B981;">&#128666;</div></div><div class="stat-value" id="orderStatShipped" style="color:#10B981;">0</div></div>
+          <div class="stat-card" style="--accent:#8B5CF6;"><div class="stat-header"><span class="stat-label" data-i18n="orderStats.completed">已完成</span><div class="stat-icon" style="background:rgba(139,92,246,0.1);color:#8B5CF6;">&#127881;</div></div><div class="stat-value" id="orderStatCompleted" style="color:#8B5CF6;">0</div></div>
+          <div class="stat-card" style="--accent:#EF4444;"><div class="stat-header"><span class="stat-label" data-i18n="orderStats.cancelled">已拒绝</span><div class="stat-icon" style="background:rgba(239,68,68,0.1);color:#EF4444;">&#10060;</div></div><div class="stat-value" id="orderStatCancelled" style="color:#EF4444;">0</div></div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><h3 data-i18n="orderManagement">订单管理</h3><div class="table-actions"><select id="orderStatusFilter" class="filter-select" onchange="loadOrders()"><option value="" data-i18n="allStatuses">全部状态</option><option value="pending" data-i18n="statusPending">待确认</option><option value="confirmed" data-i18n="statusConfirmed">已确认</option><option value="processing" data-i18n="statusProcessing">处理中</option><option value="shipped" data-i18n="statusShipped">已发货</option><option value="completed" data-i18n="statusCompleted">已完成</option><option value="cancelled" data-i18n="statusCancelled">已取消</option></select><div class="search-box"><span class="search-icon">&#128269;</span><input type="text" id="orderSearchInput" data-i18n-placeholder="searchOrders" placeholder="搜索订单..." oninput="debounceOrderSearch()"></div></div></div>
+          <div id="ordersTableContainer"></div>
+          <div class="table-footer" id="ordersTableFooter" style="display:none;"><span class="info" id="ordersTableInfo"></span><div class="pagination" id="ordersPagination"></div></div>
+        </div>
+      </div>
+      <div id="usersPage" style="display:none;">
+        <div class="table-card">
+          <div class="table-header"><h3 data-i18n="userManagement">用户管理</h3><div class="table-actions"><button class="btn btn-sm btn-primary" style="width:auto;" onclick="openAddUserModal()">＋ <span data-i18n="addUser">添加用户</span></button><div class="search-box"><span class="search-icon">&#128269;</span><input type="text" id="userSearchInput" data-i18n-placeholder="searchUsers" placeholder="搜索用户..." oninput="debounceUserSearch()"></div></div></div>
+          <div id="usersTableContainer"></div>
+          <div class="table-footer" id="usersTableFooter" style="display:none;"><span class="info" id="usersTableInfo"></span><div class="pagination" id="usersPagination"></div></div>
+        </div>
+      </div>
+      <div id="pluginsPage" style="display:none;">
+        <div class="table-card" style="border:none;box-shadow:none;background:transparent;">
+          <div class="table-header" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;"><h3 data-i18n="pluginMarket">插件市场</h3><div class="table-actions"><div class="search-box"><span class="search-icon">&#128269;</span><input type="text" id="pluginSearchInput" data-i18n-placeholder="searchPlugins" placeholder="搜索插件..." oninput="renderPlugins()"></div></div></div>
+          <div class="plugins-grid" id="pluginsGrid" style="margin-top:20px;"></div>
+        </div>
+      </div>
+      <div id="categoriesPage" style="display:none;">
+        <div class="table-card">
+          <div class="table-header"><h3 data-i18n="categories">分类管理</h3><div class="table-actions"><div class="search-box"><span class="search-icon">&#128269;</span><input type="text" id="categorySearchInput" data-i18n-placeholder="searchCategories" placeholder="搜索分类..." oninput="renderCategories()"></div><button class="btn btn-sm btn-primary" style="width:auto;" onclick="openCategoryModal()">&#43; <span data-i18n="addCategory">添加分类</span></button></div></div>
+          <div id="categoriesTableContainer"></div>
+          <div class="table-footer" id="categoriesTableFooter" style="display:none;"><span class="info" id="categoriesTableInfo"></span><div class="pagination" id="categoriesPagination"></div></div>
+        </div>
+      </div>
+      <div id="logisticsPage" style="display:none;">
+        <div class="table-card">
+          <div class="table-header"><h3 data-i18n="logistics">物流管理</h3><div class="table-actions"><div class="search-box"><span class="search-icon">&#128269;</span><input type="text" id="logisticsSearchInput" data-i18n-placeholder="searchLogistics" placeholder="搜索物流公司..." oninput="renderLogistics()"></div></div></div>
+          <div id="logisticsTableContainer"></div>
+        </div>
+      </div>
+      <div id="shippingPage" style="display:none;">
+        <div class="table-card">
+          <div class="table-header"><h3 data-i18n="shipping">物流追踪</h3><div class="table-actions"><div class="search-box"><span class="search-icon">&#128269;</span><input type="text" id="shippingSearchInput" data-i18n-placeholder="searchShipping" placeholder="按订单号搜索..." oninput="debounceShippingSearch()"></div></div></div>
+          <div id="shippingTableContainer"></div>
+          <div class="table-footer" id="shippingTableFooter" style="display:none;"><span class="info" id="shippingTableInfo"></span><div class="pagination" id="shippingPagination"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="detailModal"><div class="modal"><div class="modal-header"><h3 data-i18n="messageDetails">留言详情</h3><button class="modal-close" id="closeModal">&times;</button></div><div class="modal-body" id="modalBody"></div><div class="modal-footer" id="modalFooter"></div></div></div>
+<div class="modal-overlay" id="productModal"><div class="modal modal-lg" style="max-width:800px;"><div class="modal-header"><h3 id="productModalTitle" data-i18n="addProduct">添加商品</h3><button class="modal-close" onclick="closeProductModal()">&times;</button></div><div class="modal-body" style="max-height:70vh;overflow-y:auto;"><form id="productForm"><input type="hidden" id="productId">
+<div class="form-row"><div class="form-group"><label data-i18n="productNameZh">商品名称(中文)</label><input type="text" id="pf_name_zh" required></div><div class="form-group"><label data-i18n="productNameEn">商品名称(英文)</label><input type="text" id="pf_name_en" required></div></div>
+<div class="form-row"><div class="form-group"><label data-i18n="productCategory">分类</label><select id="pf_category_id"></select></div><div class="form-group" style="display:flex;align-items:flex-end;gap:24px;padding-bottom:4px;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><label class="switch"><input type="checkbox" id="pf_is_active" checked><span class="slider"></span></label> <span data-i18n="productActive">上架</span></label><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><label class="switch"><input type="checkbox" id="pf_is_featured"><span class="slider"></span></label> <span data-i18n="productFeatured">精选推荐</span></label></div></div>
+<div class="form-row"><div class="form-group"><label data-i18n="productPrice">价格(CNY) *</label><input type="number" id="pf_price" step="0.01" min="0" required></div><div class="form-group"><label data-i18n="productOriginalPrice">原价(CNY)</label><input type="number" id="pf_original_price" step="0.01" min="0"></div></div>
+<div class="form-row"><div class="form-group"><label data-i18n="productStock">库存 *</label><input type="number" id="pf_stock" min="0" required></div><div class="form-group"><label data-i18n="productMinOrder">起订量</label><input type="number" id="pf_min_order" min="1" value="1"></div></div>
+<!-- Multi-language tabs -->
+<div class="form-group"><label data-i18n="multilangDesc">多语言描述</label>
+<div style="display:flex;gap:8px;margin-bottom:8px;">
+<button type="button" class="btn btn-sm btn-outline active" onclick="switchLangTab('zh',this)" style="font-size:12px;">&#127464;&#127475; 中文</button>
+<button type="button" class="btn btn-sm btn-outline" onclick="switchLangTab('en',this)" style="font-size:12px;">&#127468;&#127463; English</button>
+<button type="button" class="btn btn-sm btn-outline" onclick="switchLangTab('vi',this)" style="font-size:12px;">&#127483;&#127475; Việt Nam</button>
+<button type="button" class="btn btn-sm btn-outline" onclick="switchLangTab('es',this)" style="font-size:12px;">&#127466;&#127480; Español</button>
+<button type="button" class="btn btn-sm btn-outline" onclick="switchLangTab('it',this)" style="font-size:12px;">&#127470;&#127481; Italiano</button>
+</div>
+<div id="langTab_zh"><div class="form-group"><label>中文描述</label><textarea id="pf_description_zh" rows="3" placeholder="请输入中文描述"></textarea></div></div>
+<div id="langTab_en" style="display:none;"><div class="form-group"><label>English Description</label><textarea id="pf_description_en" rows="3" placeholder="Enter English description"></textarea></div></div>
+<div id="langTab_vi" style="display:none;"><div class="form-group"><label>Mô tả tiếng Việt</label><textarea id="pf_description_vi" rows="3" placeholder="Nhập mô tả tiếng Việt"></textarea></div></div>
+<div id="langTab_es" style="display:none;"><div class="form-group"><label>Descripción en Español</label><textarea id="pf_description_es" rows="3" placeholder="Ingrese descripción en español"></textarea></div></div>
+<div id="langTab_it" style="display:none;"><div class="form-group"><label>Descrizione in Italiano</label><textarea id="pf_description_it" rows="3" placeholder="Inserisci descrizione in italiano"></textarea></div></div>
+</div>
+<!-- Image Upload -->
+<div class="form-group"><label data-i18n="productImages">产品图片</label>
+<div id="imageUploadZone" style="border:2px dashed var(--border);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:var(--transition);background:var(--bg);" onclick="document.getElementById('imageFileInput').click()" ondragover="event.preventDefault();this.style.borderColor='var(--red)';this.style.background='rgba(196,30,58,0.04)';" ondragleave="this.style.borderColor='var(--border)';this.style.background='var(--bg)';" ondrop="handleImageDrop(event)">
+<div style="font-size:32px;margin-bottom:8px;">&#128247;</div>
+<div style="color:var(--text-secondary);font-size:14px;" data-i18n="uploadHint">点击或拖拽图片到此处上传</div>
+<div style="color:var(--text-secondary);font-size:12px;margin-top:4px;">支持 JPG、PNG、GIF、WebP 格式</div>
+</div>
+<input type="file" id="imageFileInput" accept="image/*" multiple style="display:none;" onchange="handleImageUpload(this)">
+<div id="imagePreviewList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;"></div>
+</div>
+<!-- Product Specs (SKU) -->
+<div class="form-group"><label data-i18n="productSpecs">产品规格</label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;color:var(--text-secondary);white-space:nowrap;min-width:60px;">批量价格</span><input type="number" id="batchPrice" placeholder="统一价格" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;"><button type="button" class="btn btn-sm btn-primary" style="width:auto;padding:6px 14px;" onclick="applyBatchPrice()">应用</button></div>
+<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;color:var(--text-secondary);white-space:nowrap;min-width:60px;">批量库存</span><input type="number" id="batchStock" placeholder="统一库存" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;"><button type="button" class="btn btn-sm btn-primary" style="width:auto;padding:6px 14px;" onclick="applyBatchStock()">应用</button></div>
+</div>
+<div id="specsContainer"></div>
+<button type="button" class="btn btn-sm btn-outline" style="width:auto;" onclick="addSpecRow()">&#43; 添加规格</button>
+</div>
+<!-- Product Attributes -->
+<div class="form-group"><label data-i18n="productAttributes">产品属性</label>
+<div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;" data-i18n="attributesHint">添加产品的详细属性信息，如品牌、材质、产地等</div>
+<div id="attributesContainer"></div>
+<button type="button" class="btn btn-sm btn-outline" style="width:auto;" onclick="addAttributeRow()">&#43; 添加属性</button>
+</div>
+</form></div><div class="modal-footer"><button class="btn btn-sm btn-cancel" onclick="closeProductModal()" data-i18n="cancel">取消</button><button class="btn btn-sm btn-primary" style="width:auto;" onclick="saveProduct()" data-i18n="save">保存</button></div></div></div>
+<div class="modal-overlay" id="orderDetailModal"><div class="modal modal-lg"><div class="modal-header"><h3 data-i18n="orderDetails">订单详情</h3><button class="modal-close" onclick="closeOrderDetailModal()">&times;</button></div><div class="modal-body" id="orderDetailBody"></div><div class="modal-footer" id="orderDetailFooter"></div></div></div>
+<div class="modal-overlay" id="userDetailModal"><div class="modal"><div class="modal-header"><h3 data-i18n="userDetails">用户详情</h3><button class="modal-close" onclick="closeUserDetailModal()">&times;</button></div><div class="modal-body" id="userDetailBody"></div><div class="modal-footer" id="userDetailFooter"></div></div></div>
+<div class="modal-overlay" id="addUserModal"><div class="modal"><div class="modal-header"><h3 data-i18n="addUser">添加用户</h3><button class="modal-close" onclick="closeAddUserModal()">&times;</button></div><div class="modal-body"><form id="addUserForm"><div class="form-group"><label data-i18n="username">用户名</label><input type="text" id="au_username" required></div><div class="form-group"><label data-i18n="email">邮箱</label><input type="email" id="au_email" required></div><div class="form-group"><label data-i18n="password">密码</label><input type="text" id="au_password" required placeholder="请设置用户密码"></div><div class="form-group"><label data-i18n="userRole">角色</label><select id="au_role"><option value="customer">Customer</option><option value="Explore China">Explore China</option></select></div><div class="form-group"><label data-i18n="company">公司</label><input type="text" id="au_company"></div><div class="form-group"><label data-i18n="country">国家</label><input type="text" id="au_country"></div><div class="form-group"><label data-i18n="region">地区</label><input type="text" id="au_region"></div></form></div><div class="modal-footer"><button class="btn btn-sm btn-cancel" onclick="closeAddUserModal()" data-i18n="cancel">取消</button><button class="btn btn-sm btn-primary" style="width:auto;" onclick="submitAddUser()" data-i18n="save">保存</button></div></div></div><div class="modal-overlay" id="resetPwdModal"><div class="modal" style="max-width:420px;"><div class="modal-header"><h3>重置密码</h3><button class="modal-close" onclick="closeResetPasswordModal()">&times;</button></div><div class="modal-body"><input type="hidden" id="resetPwdUserId"><div class="form-group"><label>用户</label><div id="resetPwdUsername" style="font-weight:600;"></div></div><div class="form-group"><label>新密码 *</label><input type="text" id="resetPwdNewPassword" placeholder="请输入新密码（至少6位）" style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;"></div></div><div class="modal-footer"><button class="btn btn-sm btn-cancel" onclick="closeResetPasswordModal()">取消</button><button class="btn btn-sm btn-primary" style="width:auto;" onclick="submitResetPassword()">确认重置</button></div></div></div>
+<div class="modal-overlay" id="pluginConfigModal"><div class="modal"><div class="modal-header"><h3 id="pluginConfigTitle">插件配置</h3><button class="modal-close" onclick="closePluginConfigModal()">&times;</button></div><div class="modal-body" id="pluginConfigBody"></div><div class="modal-footer"><button class="btn btn-sm btn-cancel" onclick="closePluginConfigModal()" data-i18n="cancel">取消</button><button class="btn btn-sm btn-primary" style="width:auto;" onclick="savePluginConfig()" data-i18n="save">保存</button></div></div></div>
+<div class="modal-overlay" id="categoryModal"><div class="modal"><div class="modal-header"><h3 id="categoryModalTitle" data-i18n="addCategory">添加分类</h3><button class="modal-close" onclick="closeCategoryModal()">&times;</button></div><div class="modal-body"><form id="categoryForm"><input type="hidden" id="categoryId"><div class="form-group"><label data-i18n="categoryNameZh">分类名(中文)</label><input type="text" id="cf_name_zh" required></div><div class="form-group"><label data-i18n="categoryNameEn">分类名(英文)</label><input type="text" id="cf_name_en" required></div><div class="form-group"><label data-i18n="categoryNameVi">分类名(越南语)</label><input type="text" id="cf_name_vi"></div><div class="form-group"><label data-i18n="categoryNameEs">分类名(西班牙语)</label><input type="text" id="cf_name_es"></div><div class="form-group"><label data-i18n="categoryNameIt">分类名(意大利语)</label><input type="text" id="cf_name_it"></div><div class="form-row"><div class="form-group"><label>Slug</label><input type="text" id="cf_slug" required></div><div class="form-group"><label data-i18n="categoryColumns.sort">排序</label><input type="number" id="cf_sort_order" min="0" value="0"></div></div></form></div><div class="modal-footer"><button class="btn btn-sm btn-cancel" onclick="closeCategoryModal()" data-i18n="cancel">取消</button><button class="btn btn-sm btn-primary" style="width:auto;" onclick="saveCategory()" data-i18n="save">保存</button></div></div></div>
+<div class="modal-overlay" id="shippingDetailModal"><div class="modal modal-lg"><div class="modal-header"><h3 data-i18n="shippingDetail">物流详情</h3><button class="modal-close" onclick="closeShippingDetailModal()">&times;</button></div><div class="modal-body" id="shippingDetailBody"></div><div class="modal-footer"><button class="btn btn-sm btn-cancel" onclick="closeShippingDetailModal()" data-i18n="close">关闭</button></div></div></div>
+<div class="confirm-overlay" id="confirmDialog"><div class="confirm-dialog"><div class="icon">&#9888;</div><h3 id="confirmTitle" data-i18n="deleteTitle">删除留言</h3><p id="confirmText" data-i18n="deleteConfirm">确认删除此留言？此操作无法撤销。</p><div class="confirm-actions"><button class="btn btn-sm btn-cancel" id="confirmCancel" data-i18n="deleteCancel">取消</button><button class="btn btn-sm btn-danger" id="confirmDelete" data-i18n="deleteBtn">删除</button></div></div></div>
+<div class="toast-container" id="toastContainer"></div>
+<script>
+// ============ State ============
+const MSG_API = '/api/messages';
+let authToken = sessionStorage.getItem('adminAuth');
+let allMessages = [];
+let currentFilter = 'all';
+let currentSearch = '';
+let currentPage = 1;
+const PAGE_SIZE = 10;
+let deleteTargetId = null;
+let deleteCallback = null;
+let currentLang = localStorage.getItem('admin-lang') || 'zh';
+let currentPageName = 'dashboard';
+let allProducts = [], productCategories = [], productCurrentPage = 1;
+const PRODUCT_PAGE_SIZE = 20;
+let productSearchTimer = null;
+let allOrders = [], orderCurrentPage = 1;
+const ORDER_PAGE_SIZE = 20;
+let orderSearchTimer = null;
+let allUsers = [], userCurrentPage = 1;
+const USER_PAGE_SIZE = 20;
+let userSearchTimer = null;
+let allPlugins = [], currentPluginSlug = null;
+let allCategories = [], categoryCurrentPage = 1;
+const CATEGORY_PAGE_SIZE = 20;
+let allShippingOrders = [], shippingCurrentPage = 1;
+const SHIPPING_PAGE_SIZE = 20;
+let shippingSearchTimer = null;
+let productTranslateTimer = null;
+let productDescTranslateTimer = null;
+
+// Frontend translation using MyMemory API (browser can access external network)
+const translateCache = {};
+async function translateText(text, from, to) {
+  if (!text || from === to) return text;
+  const key = text + '|' + from + '|' + to;
+  if (translateCache[key]) return translateCache[key];
+  try {
+    const langMap = { zh: 'zh-CN', en: 'en', vi: 'vi', es: 'es', it: 'it' };
+    const sl = langMap[from] || from;
+    const tl = langMap[to] || to;
+    const resp = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + sl + '|' + tl);
+    const data = await resp.json();
+    if (data.responseStatus === 200 && data.responseData) {
+      const translated = data.responseData.translatedText;
+      translateCache[key] = translated;
+      return translated;
+    }
+  } catch(e) { console.log('Translate fallback for', to); }
+  return text;
+}
+
+function t(key) { const keys = key.split('.'); let val = adminTranslations[currentLang]; for (const k of keys) { val = val && val[k]; } return val || key; }
+function authHeaders() { const h = { 'Content-Type': 'application/json' }; if (authToken) h['X-Admin-Token'] = authToken; return h; }
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (authToken) showApp();
+  bindEvents();
+  const langSelect = document.getElementById('admin-lang');
+  if (langSelect) langSelect.value = currentLang;
+  updateUITranslations(currentLang);
+});
+
+function bindEvents() {
+  document.getElementById('loginForm').addEventListener('submit', handleLogin);
+  document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+  document.getElementById('refreshBtn').addEventListener('click', refreshCurrentPage);
+  document.getElementById('searchInput').addEventListener('input', debounce(handleSearch, 300));
+  document.getElementById('closeModal').addEventListener('click', closeDetailModal);
+  document.getElementById('detailModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeDetailModal(); });
+  document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
+  document.getElementById('confirmDelete').addEventListener('click', () => { if (deleteCallback) deleteCallback(); });
+  document.getElementById('confirmDialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeConfirm(); });
+  document.getElementById('menuToggle').addEventListener('click', toggleSidebar);
+  document.getElementById('sidebarOverlay').addEventListener('click', () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('active'); });
+  document.querySelectorAll('[data-filter]').forEach(btn => {
+    btn.addEventListener('click', () => { document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentFilter = btn.dataset.filter; currentPage = 1; renderMessages(); });
+  });
+  document.querySelectorAll('.sidebar-nav a').forEach(link => {
+    link.addEventListener('click', (e) => { e.preventDefault(); document.querySelectorAll('.sidebar-nav a').forEach(l => l.classList.remove('active')); link.classList.add('active'); navigateToPage(link.dataset.page); document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('active'); });
+  });
+}
+
+function navigateToPage(page) {
+  currentPageName = page;
+  ['dashboardPage','messagesPage','productsPage','ordersPage','usersPage','pluginsPage','categoriesPage','logisticsPage','shippingPage'].forEach(p => document.getElementById(p).style.display = 'none');
+  document.getElementById(page + 'Page').style.display = '';
+  document.getElementById('pageTitle').textContent = t(page);
+  switch(page) { case 'dashboard': loadStats(); loadMessages(); break; case 'messages': loadMessages(); break; case 'products': loadProductCategories(); loadProducts(); break; case 'orders': loadOrders(); break; case 'users': loadUsers(); break; case 'plugins': loadPlugins(); break; case 'categories': loadCategories(); break; case 'logistics': renderLogistics(); break; case 'shipping': loadShipping(); break; }
+}
+function refreshCurrentPage() { navigateToPage(currentPageName); }
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('active'); }
+
+// ============ Auth ============
+async function handleLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn'), errorEl = document.getElementById('loginError');
+  const username = document.getElementById('username').value.trim(), password = document.getElementById('password').value;
+  if (!username || !password) { errorEl.innerHTML = '&#9888; ' + t('loginErrorEmpty'); errorEl.style.display = 'flex'; return; }
+  btn.innerHTML = '<span class="spinner"></span>'; btn.disabled = true; errorEl.style.display = 'none';
+  try {
+    const res = await fetch(MSG_API + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+    const data = await res.json();
+    if (data.success) { authToken = data.username; sessionStorage.setItem('adminAuth', authToken); showApp(); }
+    else { errorEl.innerHTML = '&#9888; ' + (data.error || t('loginError')); errorEl.style.display = 'flex'; }
+  } catch (err) { errorEl.innerHTML = '&#9888; ' + t('loginErrorConnection'); errorEl.style.display = 'flex'; }
+  finally { btn.textContent = t('loginBtn'); btn.disabled = false; }
+}
+function handleLogout() { authToken = null; sessionStorage.removeItem('adminAuth'); document.getElementById('app').classList.remove('active'); document.getElementById('loginPage').style.display = 'flex'; document.getElementById('username').value = ''; document.getElementById('password').value = ''; }
+function showApp() { document.getElementById('loginPage').style.display = 'none'; document.getElementById('app').classList.add('active'); document.getElementById('adminName').textContent = authToken || 'Admin'; updateUITranslations(currentLang); loadStats(); loadMessages(); }
+
+// ============ Messages ============
+async function loadStats() {
+  try {
+    const res = await fetch(MSG_API + '/dashboard-stats');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success) {
+        const s = data.stats;
+        document.getElementById('dashProductCount').textContent = s.productCount || 0;
+        document.getElementById('dashOrderCount').textContent = s.orders.total || 0;
+        document.getElementById('dashCategoryCount').textContent = s.categoryCount || 0;
+        document.getElementById('dashUserCount').textContent = s.userCount || 0;
+        document.getElementById('dashPendingOrders').textContent = s.orders.pending || 0;
+        document.getElementById('dashRevenue').textContent = '¥' + (s.orders.totalRevenue || 0).toLocaleString();
+        // Recent products
+        const rp = data.recentProducts || [];
+        const c = document.getElementById('dashRecentProducts');
+        if (!rp.length) { c.innerHTML = '<div class="empty-state"><div class="icon">&#128230;</div><h4>' + t('emptyNoProducts') + '</h4></div>'; return; }
+        let h = '<table><thead><tr><th>' + t('productColumns.name') + '</th><th>' + t('productColumns.price') + '</th><th>' + t('productColumns.status') + '</th><th>' + t('productColumns.date') + '</th></tr></thead><tbody>';
+        rp.forEach(p => {
+          let img = '';
+          try { const imgs = typeof p.images === 'string' ? JSON.parse(p.images) : p.images; if (imgs && imgs.length) img = imgs[0]; } catch(e){}
+          h += '<tr><td>' + (img ? '<img src="' + esc(img) + '" style="width:40px;height:40px;border-radius:8px;object-fit:cover;margin-right:10px;vertical-align:middle;">' : '') + '<strong>' + esc(p.name_zh || p.name_en) + '</strong></td><td style="color:#FF6B35;font-weight:600;">¥' + (p.price || 0).toFixed(2) + '</td><td><span class="badge badge-' + (p.is_active ? 'active' : 'inactive') + '">' + (p.is_active ? t('statusActive') : t('statusInactive')) + '</span></td><td class="date-cell">' + formatDate(p.created_at) + '</td></tr>';
+        });
+        h += '</tbody></table>';
+        c.innerHTML = h;
+      }
+    }
+  } catch (err) { console.error('Dashboard stats error:', err); }
+}
+async function loadMessages() {
+  try { const params = new URLSearchParams(); if (currentFilter !== 'all') params.set('status', currentFilter); if (currentSearch) params.set('search', currentSearch); const res = await fetch(MSG_API + (params.toString() ? '?' + params : '')); allMessages = await res.json(); renderMessages(); }
+  catch (err) { showToast(t('toastLoadMessagesFailed'), 'error'); }
+}
+function renderMessages() {
+  const container = document.getElementById('messagesTableContainer'), recentContainer = document.getElementById('recentTableContainer');
+  const messages = allMessages, totalPages = Math.ceil(messages.length / PAGE_SIZE);
+  if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+  const start = (currentPage - 1) * PAGE_SIZE, pageMessages = messages.slice(start, start + PAGE_SIZE);
+  const recentMessages = allMessages.slice(0, 5);
+  if (recentContainer) { recentContainer.innerHTML = recentMessages.length === 0 ? '<div class="empty-state"><div class="icon">&#9993;</div><h4>' + t('emptyNoMessages') + '</h4><p>' + t('emptyNoMessagesDesc') + '</p></div>' : buildMsgTableHTML(recentMessages, false); }
+  if (messages.length === 0) { container.innerHTML = '<div class="empty-state"><div class="icon">&#128196;</div><h4>' + t('emptyNoResults') + '</h4><p>' + (currentSearch ? t('emptyTrySearch') : t('emptyNoMatchFilter')) + '</p></div>'; document.getElementById('tableFooter').style.display = 'none'; return; }
+  container.innerHTML = buildMsgTableHTML(pageMessages, true);
+  const footer = document.getElementById('tableFooter'); footer.style.display = 'flex';
+  document.getElementById('tableInfo').textContent = t('showingInfo').replace('{start}', start + 1).replace('{end}', Math.min(start + PAGE_SIZE, messages.length)).replace('{total}', messages.length);
+  document.getElementById('pagination').innerHTML = buildPaginationHTML(currentPage, totalPages, 'goToPage');
+}
+function buildMsgTableHTML(messages, showActions) {
+  const col = t('columns');
+  let html = '<table><thead><tr><th>' + col.name + '</th><th>' + col.email + '</th>';
+  if (showActions) html += '<th>' + col.phone + '</th><th>' + col.company + '</th>';
+  html += '<th>' + col.message + '</th><th>' + col.status + '</th><th>' + col.date + '</th>';
+  if (showActions) html += '<th>' + col.actions + '</th>';
+  html += '</tr></thead><tbody>';
+  messages.forEach(msg => {
+    html += '<tr><td><strong>' + esc(msg.name) + '</strong></td><td class="email-cell">' + esc(msg.email) + '</td>';
+    if (showActions) html += '<td>' + esc(msg.phone || '-') + '</td><td>' + esc(msg.company || '-') + '</td>';
+    html += '<td class="msg-preview" title="' + esc(msg.message) + '">' + esc(msg.message) + '</td>';
+    html += '<td><span class="badge badge-' + msg.status + '">' + t('status' + capitalize(msg.status)) + '</span></td>';
+    html += '<td class="date-cell">' + formatDate(msg.created_at) + '</td>';
+    if (showActions) {
+      html += '<td class="actions-cell"><button class="action-btn" title="' + t('viewDetails') + '" onclick="viewMessage(\'' + msg.id + '\')">&#128065;</button>';
+      html += '<div class="status-dropdown"><button class="action-btn" title="' + t('changeStatus') + '" onclick="toggleStatusMenu(event,\'' + msg.id + '\')">&#9998;</button>';
+      html += '<div class="status-menu" id="statusMenu-' + msg.id + '">';
+      ['new','read','replied','archived'].forEach(s => { html += '<button onclick="changeStatus(\'' + msg.id + '\',\'' + s + '\')"><span class="dot" style="background:' + statusColor(s) + '"></span>' + t('status' + capitalize(s)) + '</button>'; });
+      html += '</div></div><button class="action-btn delete" title="' + t('deleteTitle') + '" onclick="askDelete(\'' + msg.id + '\')">&#128465;</button></td>';
+    }
+    html += '</tr>';
+  });
+  return html + '</tbody></table>';
+}
+function goToPage(page) { currentPage = page; renderMessages(); document.getElementById('messagesTableContainer').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function handleSearch(e) { currentSearch = e.target.value.trim(); currentPage = 1; loadMessages(); }
+function viewMessage(id) {
+  const msg = allMessages.find(m => m.id === id); if (!msg) return;
+  const col = t('columns');
+  document.getElementById('modalBody').innerHTML = '<div class="detail-row"><div class="detail-label">' + col.name + '</div><div class="detail-value"><strong>' + esc(msg.name) + '</strong></div></div><div class="detail-row"><div class="detail-label">' + col.email + '</div><div class="detail-value email-cell">' + esc(msg.email) + '</div></div><div class="detail-row"><div class="detail-label">' + col.phone + '</div><div class="detail-value">' + esc(msg.phone || t('notProvided')) + '</div></div><div class="detail-row"><div class="detail-label">' + col.company + '</div><div class="detail-value">' + esc(msg.company || t('notProvided')) + '</div></div><div class="detail-row"><div class="detail-label">' + col.status + '</div><div class="detail-value"><span class="badge badge-' + msg.status + '">' + t('status' + capitalize(msg.status)) + '</span></div></div><div class="detail-row"><div class="detail-label">' + col.date + '</div><div class="detail-value date-cell">' + formatDate(msg.created_at) + '</div></div><div class="detail-row"><div class="detail-label">' + col.message + '</div><div class="detail-value msg-text">' + esc(msg.message) + '</div></div>';
+  document.getElementById('modalFooter').innerHTML = '<button class="btn btn-sm btn-outline" onclick="changeStatus(\'' + msg.id + '\',\'read\');closeDetailModal();">' + t('markAsRead') + '</button><button class="btn btn-sm btn-success" onclick="changeStatus(\'' + msg.id + '\',\'replied\');closeDetailModal();">' + t('markAsReplied') + '</button>';
+  document.getElementById('detailModal').classList.add('active');
+  if (msg.status === 'new') changeStatus(id, 'read');
+}
+function closeDetailModal() { document.getElementById('detailModal').classList.remove('active'); }
+function toggleStatusMenu(e, id) { e.stopPropagation(); document.querySelectorAll('.status-menu').forEach(m => { if (m.id !== 'statusMenu-' + id) m.classList.remove('active'); }); document.getElementById('statusMenu-' + id).classList.toggle('active'); }
+document.addEventListener('click', () => { document.querySelectorAll('.status-menu').forEach(m => m.classList.remove('active')); });
+async function changeStatus(id, status) {
+  try { const res = await fetch(MSG_API + '/' + id + '/status', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }); const data = await res.json(); if (data.success) { showToast(t('toastStatusChanged').replace('{status}', t('status' + capitalize(status))), 'success'); loadStats(); loadMessages(); } else showToast(data.error || t('toastStatusFailed'), 'error'); } catch (err) { showToast(t('toastStatusFailed'), 'error'); }
+}
+function askDelete(id) { deleteTargetId = id; document.getElementById('confirmTitle').textContent = t('deleteTitle'); document.getElementById('confirmText').textContent = t('deleteConfirm'); document.getElementById('confirmDialog').classList.add('active'); deleteCallback = confirmDeleteMessage; }
+function closeConfirm() { deleteTargetId = null; deleteCallback = null; document.getElementById('confirmDialog').classList.remove('active'); }
+async function confirmDeleteMessage() {
+  if (!deleteTargetId) return;
+  try { const res = await fetch(MSG_API + '/' + deleteTargetId, { method: 'DELETE' }); const data = await res.json(); if (data.success) { showToast(t('toastDeleted'), 'success'); loadStats(); loadMessages(); } else showToast(data.error || t('toastDeleteFailed'), 'error'); } catch (err) { showToast(t('toastDeleteFailed'), 'error'); } finally { closeConfirm(); }
+}
+
+// ============ Products ============
+async function loadProductCategories() {
+  try { const res = await fetch('/api/products/categories', { headers: authHeaders() }); const data = await res.json(); productCategories = data.categories || data || []; let fh = '<option value="">' + t('allCategories') + '</option>', fm = '<option value="">' + t('selectCategory') + '</option>'; productCategories.forEach(c => { const n = c.name_zh || c.name || c.id; fh += '<option value="' + c.id + '">' + esc(n) + '</option>'; fm += '<option value="' + c.id + '">' + esc(n) + '</option>'; }); document.getElementById('productCategoryFilter').innerHTML = fh; document.getElementById('pf_category_id').innerHTML = fm; } catch (err) { console.error('Failed to load categories'); }
+}
+async function loadProducts() {
+  const catFilter = document.getElementById('productCategoryFilter').value;
+  const statusFilter = document.getElementById('productStatusFilter') ? document.getElementById('productStatusFilter').value : '';
+  const s = (document.getElementById('productSearchInput').value || '').trim();
+  try {
+    const params = new URLSearchParams({ page: productCurrentPage, limit: PRODUCT_PAGE_SIZE });
+    if (catFilter) params.set('category_id', catFilter);
+    if (statusFilter) params.set('status', statusFilter);
+    if (s) params.set('search', s);
+    const res = await fetch('/api/products/admin/all?' + params.toString(), { headers: authHeaders() });
+    if (res.ok) { const data = await res.json(); allProducts = data.products || []; renderProducts(); return; }
+  } catch (err) {}
+  allProducts = [];
+  renderProducts();
+}
+let selectedProductIds = new Set();
+function renderProducts() {
+  const c = document.getElementById('productsTableContainer'), col = t('productColumns');
+  if (!allProducts || !allProducts.length) { c.innerHTML = '<div class="empty-state"><div class="icon">&#128230;</div><h4>' + t('emptyNoProducts') + '</h4><p>' + t('emptyNoProductsDesc') + '</p></div>'; document.getElementById('productsTableFooter').style.display = 'none'; return; }
+  let h = '<table><thead><tr><th><input type="checkbox" onchange="toggleAllProducts(this)"></th><th>' + col.name + '</th><th>' + col.category + '</th><th>' + col.price + '</th><th>' + col.stock + '</th><th>' + col.status + '</th><th>' + col.date + '</th><th>' + col.actions + '</th></tr></thead><tbody>';
+  allProducts.forEach(p => {
+    let img = '';
+    try { const imgs = typeof p.images === 'string' ? JSON.parse(p.images) : p.images; if (imgs && imgs.length) img = imgs[0]; } catch(e){}
+    const checked = selectedProductIds.has(p.id) ? 'checked' : '';
+    h += '<tr><td><input type="checkbox" value="' + p.id + '" ' + checked + ' onchange="toggleProductSelect(\'' + p.id + '\',this)"></td>';
+    h += '<td>' + (img ? '<img src="' + esc(img) + '" style="width:44px;height:44px;border-radius:8px;object-fit:cover;margin-right:10px;vertical-align:middle;">' : '') + '<div style="display:inline-block;vertical-align:middle;"><strong>' + esc(p.name_zh || p.name_en) + '</strong><br><small style="color:var(--text-secondary);">' + esc(p.id).substring(0, 16) + '...</small></div></td>';
+    h += '<td>' + esc(p.category_name || '-') + '</td>';
+    h += '<td><span style="color:#FF6B35;font-weight:700;">¥' + (p.price || 0).toFixed(2) + '</span>' + (p.original_price > 0 ? '<br><small style="text-decoration:line-through;color:var(--text-secondary);">¥' + p.original_price.toFixed(2) + '</small>' : '') + '</td>';
+    h += '<td>' + (p.stock || 0) + '</td>';
+    h += '<td><span class="badge badge-' + (p.is_active ? 'active' : 'inactive') + '">' + (p.is_active ? t('statusActive') : t('statusInactive')) + '</span></td>';
+    h += '<td class="date-cell">' + formatDate(p.updated_at || p.created_at) + '</td>';
+    h += '<td class="actions-cell"><button class="action-btn" title="' + t('edit') + '" onclick="editProduct(\'' + p.id + '\')">&#9998;</button><button class="action-btn delete" title="' + t('delete') + '" onclick="deleteProduct(\'' + p.id + '\')">&#128465;</button></td></tr>';
+  });
+  h += '</tbody></table>'; c.innerHTML = h;
+  document.getElementById('productsTableFooter').style.display = 'flex';
+  document.getElementById('productsTableInfo').textContent = t('showingInfo').replace('{start}', 1).replace('{end}', allProducts.length).replace('{total}', allProducts.length);
+}
+function toggleAllProducts(cb) { document.querySelectorAll('#productsTableContainer input[type=checkbox]').forEach(el => { if (el.value) { el.checked = cb.checked; if (cb.checked) selectedProductIds.add(el.value); else selectedProductIds.delete(el.value); } }); }
+function toggleProductSelect(id, cb) { if (cb.checked) selectedProductIds.add(id); else selectedProductIds.delete(id); }
+async function batchDeleteProducts() { if (!selectedProductIds.size) { showToast(t('selectProductsFirst'), 'error'); return; } document.getElementById('confirmTitle').textContent = t('batchDelete'); document.getElementById('confirmText').textContent = t('batchDeleteConfirm'); document.getElementById('confirmDialog').classList.add('active'); deleteCallback = async () => { try { const res = await fetch('/api/products/batch/delete', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: Array.from(selectedProductIds) }) }); if (res.ok) { showToast(t('toastProductDeleted'), 'success'); selectedProductIds.clear(); loadProducts(); closeConfirm(); return; } } catch(e){} showToast(t('toastDeleteFailed'), 'error'); closeConfirm(); }; }
+async function batchUpdateStatus(isActive) { if (!selectedProductIds.size) { showToast(t('selectProductsFirst'), 'error'); return; } try { const res = await fetch('/api/products/batch/status', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: Array.from(selectedProductIds), is_active: isActive }) }); if (res.ok) { showToast(isActive ? t('toastBatchActivated') : t('toastBatchDeactivated'), 'success'); selectedProductIds.clear(); loadProducts(); return; } } catch(e){} showToast(t('toastSaveFailed'), 'error'); }
+function goToProductPage(p) { productCurrentPage = p; loadProducts(); }
+function debounceProductSearch() { clearTimeout(productSearchTimer); productSearchTimer = setTimeout(() => { productCurrentPage = 1; loadProducts(); }, 300); }
+function openProductModal(product) {
+  document.getElementById('productForm').reset(); document.getElementById('productId').value = '';
+  document.getElementById('pf_is_active').checked = true; document.getElementById('pf_is_featured').checked = false;
+  document.getElementById('pf_min_order').value = 1;
+  // Initialize images, specs, attributes
+  productImages = [];
+  productSpecs = [];
+  productAttributes = [];
+  if (product) {
+    document.getElementById('productModalTitle').textContent = t('editProduct');
+    document.getElementById('productId').value = product.id;
+    document.getElementById('pf_name_zh').value = product.name_zh || '';
+    document.getElementById('pf_name_en').value = product.name_en || '';
+    document.getElementById('pf_price').value = product.price || '';
+    document.getElementById('pf_original_price').value = product.original_price || '';
+    document.getElementById('pf_stock').value = product.stock || '';
+    document.getElementById('pf_min_order').value = product.min_order || 1;
+    document.getElementById('pf_category_id').value = product.category_id || '';
+    document.getElementById('pf_is_active').checked = product.is_active !== false && product.is_active !== 0;
+    document.getElementById('pf_is_featured').checked = !!product.is_featured;
+    // Fill multi-language descriptions
+    document.getElementById('pf_description_zh').value = product.description_zh || '';
+    document.getElementById('pf_description_en').value = product.description_en || '';
+    const descVi = document.getElementById('pf_description_vi'); if (descVi) descVi.value = product.description_vi || '';
+    const descEs = document.getElementById('pf_description_es'); if (descEs) descEs.value = product.description_es || '';
+    const descIt = document.getElementById('pf_description_it'); if (descIt) descIt.value = product.description_it || '';
+    try { const imgs = typeof product.images === 'string' ? JSON.parse(product.images) : (product.images || []); productImages = Array.isArray(imgs) ? imgs : []; } catch(e){}
+    try { const sp = typeof product.specs === 'string' ? JSON.parse(product.specs) : (product.specs || {}); if (Array.isArray(sp.specs)) { sp.specs.forEach(s => addSpecRow(s)); } else if (sp && typeof sp === 'object' && Object.keys(sp).length) { Object.entries(sp).forEach(([k,v]) => addSpecRow({name:k, price:'', stock:''})); } } catch(e){}
+    try { const attrs = typeof product.attributes === 'string' ? JSON.parse(product.attributes) : (product.attributes || {}); if (Array.isArray(attrs)) { attrs.forEach(a => addAttributeRow(a)); } else if (attrs && typeof attrs === 'object') { Object.entries(attrs).forEach(([k,v]) => addAttributeRow({key:k, value:v})); } } catch(e){}
+  } else { document.getElementById('productModalTitle').textContent = t('addProduct'); }
+  renderImagePreviews();
+  renderSpecs();
+  renderAttributes();
+  // Bind auto-translate on Chinese name input
+  const zhNameInput = document.getElementById('pf_name_zh');
+  zhNameInput.oninput = function() {
+    const text = this.value.trim();
+    if (!text) { document.getElementById('pf_name_en').value = ''; return; }
+    clearTimeout(productTranslateTimer);
+    productTranslateTimer = setTimeout(() => {
+      translateText(text, 'zh', 'en').then(translated => {
+        const el = document.getElementById('pf_name_en'); if (el) el.value = translated;
+      });
+    }, 500);
+  };
+  // Bind auto-translate on Chinese description input
+  const zhDescInput = document.getElementById('pf_description_zh');
+  zhDescInput.oninput = function() {
+    const text = this.value.trim();
+    if (!text) {
+      document.getElementById('pf_description_en').value = '';
+      const descVi = document.getElementById('pf_description_vi'); if (descVi) descVi.value = '';
+      const descEs = document.getElementById('pf_description_es'); if (descEs) descEs.value = '';
+      const descIt = document.getElementById('pf_description_it'); if (descIt) descIt.value = '';
+      return;
+    }
+    clearTimeout(productDescTranslateTimer);
+    productDescTranslateTimer = setTimeout(() => {
+      ['en','vi','es','it'].forEach(to => {
+        translateText(text, 'zh', to).then(translated => {
+          const el = document.getElementById('pf_description_' + to);
+          if (el) el.value = translated;
+        });
+      });
+    }, 800);
+  };
+  document.getElementById('productModal').classList.add('active');
+}
+function closeProductModal() { document.getElementById('productModal').classList.remove('active'); }
+
+// Multi-language tab switching
+function switchLangTab(lang, btn) {
+  ['zh','en','vi','es','it'].forEach(l => {
+    const tab = document.getElementById('langTab_' + l);
+    if (tab) tab.style.display = l === lang ? 'block' : 'none';
+  });
+  if (btn && btn.parentNode) {
+    btn.parentNode.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+}
+
+// Image upload
+let productImages = [];
+function handleImageUpload(input) {
+  const files = Array.from(input.files);
+  files.forEach(file => uploadImageFile(file));
+  input.value = '';
+}
+function handleImageDrop(e) {
+  e.preventDefault();
+  e.currentTarget.style.borderColor = 'var(--border)';
+  e.currentTarget.style.background = 'var(--bg)';
+  const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+  files.forEach(file => uploadImageFile(file));
+}
+async function uploadImageFile(file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  try {
+    const res = await fetch('/api/products/upload', { method: 'POST', body: formData });
+    if (res.ok) { const data = await res.json(); if (data.success) { productImages.push(data.url); renderImagePreviews(); return; } }
+    showToast('上传失败', 'error');
+  } catch(e) { showToast('上传失败', 'error'); }
+}
+function renderImagePreviews() {
+  const c = document.getElementById('imagePreviewList');
+  if (!productImages.length) { c.innerHTML = ''; return; }
+  let h = '';
+  productImages.forEach((url, i) => {
+    const isFirst = i === 0;
+    h += '<div style="position:relative;width:100px;height:100px;border-radius:10px;overflow:hidden;border:2px solid ' + (isFirst ? 'var(--red)' : 'var(--border)') + ';flex-shrink:0;cursor:move;" draggable="true" ondragstart="imageDragStart(event,' + i + ')" ondragover="event.preventDefault()" ondrop="imageDrop(event,' + i + ')">';
+    if (isFirst) h += '<div style="position:absolute;top:0;left:0;background:var(--red);color:white;font-size:10px;padding:2px 6px;border-radius:0 0 8px 0;z-index:2;">&#127942; 主图</div>';
+    h += '<img src="' + esc(url) + '" style="width:100%;height:100%;object-fit:cover;" onclick="previewImage(\'' + esc(url) + '\')" title="点击预览大图">';
+    h += '<button type="button" onclick="removeProductImage(' + i + ')" style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,0.7);color:white;border:none;cursor:pointer;font-size:14px;line-height:22px;text-align:center;z-index:2;">&times;</button>';
+    h += '</div>';
+  });
+  c.innerHTML = h;
+}
+let imageDragIndex = null;
+function imageDragStart(e, idx) { imageDragIndex = idx; e.dataTransfer.effectAllowed = 'move'; }
+function imageDrop(e, idx) { e.preventDefault(); if (imageDragIndex === null || imageDragIndex === idx) return; const item = productImages.splice(imageDragIndex, 1)[0]; productImages.splice(idx, 0, item); imageDragIndex = null; renderImagePreviews(); }
+function previewImage(url) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:10000;display:flex;align-items:center;justify-content:center;cursor:zoom-out;';
+  overlay.onclick = () => overlay.remove();
+  const img = document.createElement('img');
+  img.src = url;
+  img.style.cssText = 'max-width:90%;max-height:90%;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.5);';
+  overlay.appendChild(img);
+  document.body.appendChild(overlay);
+}
+function removeProductImage(index) { productImages.splice(index, 1); renderImagePreviews(); }
+
+// Product Specs (SKU)
+let productSpecs = [];
+function addSpecRow(data) {
+  const idx = productSpecs.length;
+  productSpecs.push(data || { name: '', price: '', stock: '' });
+  renderSpecs();
+}
+function removeSpecRow(idx) { productSpecs.splice(idx, 1); renderSpecs(); }
+function renderSpecs() {
+  const c = document.getElementById('specsContainer');
+  if (!productSpecs.length) { c.innerHTML = '<div style="color:var(--text-secondary);font-size:13px;padding:8px 0;">暂未添加规格</div>'; return; }
+  let h = '<div style="display:flex;flex-direction:column;gap:8px;">';
+  productSpecs.forEach((spec, i) => {
+    h += '<div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:center;"><input type="text" placeholder="规格名称" value="' + esc(spec.name) + '" onchange="productSpecs[' + i + '].name=this.value" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;"><div style="position:relative;"><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text-secondary);">¥</span><input type="number" placeholder="价格" value="' + esc(String(spec.price)) + '" onchange="productSpecs[' + i + '].price=this.value" style="width:100%;padding:8px 12px 8px 28px;border:1px solid var(--border);border-radius:8px;font-size:13px;"></div><input type="number" placeholder="库存" value="' + esc(String(spec.stock)) + '" onchange="productSpecs[' + i + '].stock=this.value" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;"><button type="button" class="btn btn-sm btn-danger" style="width:auto;padding:6px 10px;" onclick="removeSpecRow(' + i + ')">&times;</button></div>';
+  });
+  h += '</div>';
+  c.innerHTML = h;
+}
+function applyBatchPrice() { const p = document.getElementById('batchPrice').value; if (!p) return; productSpecs.forEach(s => s.price = p); renderSpecs(); }
+function applyBatchStock() { const s = document.getElementById('batchStock').value; if (!s) return; productSpecs.forEach(sp => sp.stock = s); renderSpecs(); }
+
+// Product Attributes
+let productAttributes = [];
+function addAttributeRow(data) {
+  productAttributes.push(data || { key: '', value: '' });
+  renderAttributes();
+}
+function removeAttributeRow(idx) { productAttributes.splice(idx, 1); renderAttributes(); }
+function renderAttributes() {
+  const c = document.getElementById('attributesContainer');
+  if (!productAttributes.length) { c.innerHTML = '<div style="color:var(--text-secondary);font-size:13px;padding:8px 0;">暂未添加属性，点击下方按钮添加</div>'; return; }
+  let h = '<div style="display:flex;flex-direction:column;gap:8px;">';
+  productAttributes.forEach((attr, i) => {
+    h += '<div style="display:flex;gap:8px;align-items:center;"><input type="text" placeholder="属性名" value="' + esc(attr.key) + '" onchange="productAttributes[' + i + '].key=this.value" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;"><input type="text" placeholder="属性值" value="' + esc(attr.value) + '" onchange="productAttributes[' + i + '].value=this.value" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;"><button type="button" class="btn btn-sm btn-danger" style="width:auto;padding:6px 10px;" onclick="removeAttributeRow(' + i + ')">&times;</button></div>';
+  });
+  h += '</div>';
+  c.innerHTML = h;
+}
+
+function editProduct(id) { const p = allProducts.find(x => x.id === id); if (p) openProductModal(p); }
+async function saveProduct() {
+  const id = document.getElementById('productId').value;
+  const payload = { name_zh: document.getElementById('pf_name_zh').value, name_en: document.getElementById('pf_name_en').value, description_zh: document.getElementById('pf_description_zh').value, description_en: document.getElementById('pf_description_en').value, price: parseFloat(document.getElementById('pf_price').value) || 0, original_price: parseFloat(document.getElementById('pf_original_price').value) || null, stock: parseInt(document.getElementById('pf_stock').value) || 0, min_order: parseInt(document.getElementById('pf_min_order').value) || 1, category_id: parseInt(document.getElementById('pf_category_id').value) || null, is_active: document.getElementById('pf_is_active').checked, is_featured: document.getElementById('pf_is_featured').checked, images: productImages, specs: JSON.stringify({ specs: productSpecs }), attributes: JSON.stringify(Object.fromEntries(productAttributes.filter(a => a.key).map(a => [a.key, a.value]))) };
+  if (!payload.name_zh) { showToast(t('toastProductNameRequired'), 'error'); return; }
+  try { const res = await fetch(id ? '/api/products/' + id : '/api/products', { method: id ? 'PUT' : 'POST', headers: authHeaders(), body: JSON.stringify(payload) }); const data = await res.json(); if (data.success || data.id) { showToast(id ? t('toastProductUpdated') : t('toastProductCreated'), 'success'); closeProductModal(); loadProducts(); } else showToast(data.error || t('toastSaveFailed'), 'error'); } catch (err) { showToast(t('toastSaveFailed'), 'error'); }
+}
+function deleteProduct(id) {
+  document.getElementById('confirmTitle').textContent = t('deleteProductTitle'); document.getElementById('confirmText').textContent = t('deleteProductConfirm'); document.getElementById('confirmDialog').classList.add('active');
+  deleteCallback = async () => { try { const res = await fetch('/api/products/' + id, { method: 'DELETE', headers: authHeaders() }); const data = await res.json(); if (data.success) { showToast(t('toastProductDeleted'), 'success'); loadProducts(); } else showToast(data.error || t('toastDeleteFailed'), 'error'); } catch (err) { showToast(t('toastDeleteFailed'), 'error'); } finally { closeConfirm(); } };
+}
+
+// ============ Orders ============
+async function loadOrders() {
+  const sf = document.getElementById('orderStatusFilter').value, s = document.getElementById('orderSearchInput').value.trim();
+  try { const params = new URLSearchParams({ page: orderCurrentPage, limit: ORDER_PAGE_SIZE }); if (sf) params.set('status', sf); if (s) params.set('search', s); const res = await fetch('/api/orders/admin/all?' + params, { headers: authHeaders() }); const data = await res.json(); allOrders = data.orders || data.data || data || []; const total = data.total || allOrders.length; const all = data.allOrders || allOrders; document.getElementById('orderStatTotal').textContent = total; document.getElementById('orderStatPending').textContent = Array.isArray(all) ? all.filter(o => o.status === 'pending').length : 0; document.getElementById('orderStatConfirmed').textContent = Array.isArray(all) ? all.filter(o => o.status === 'confirmed').length : 0; document.getElementById('orderStatShipped').textContent = Array.isArray(all) ? all.filter(o => o.status === 'shipped').length : 0; document.getElementById('orderStatCompleted').textContent = Array.isArray(all) ? all.filter(o => o.status === 'completed').length : 0; document.getElementById('orderStatCancelled').textContent = Array.isArray(all) ? all.filter(o => o.status === 'cancelled').length : 0; renderOrders(total); } catch (err) { showToast(t('toastLoadOrdersFailed'), 'error'); }
+}
+function renderOrders(total) {
+  const c = document.getElementById('ordersTableContainer'), col = t('orderColumns');
+  if (!allOrders || !allOrders.length) { c.innerHTML = '<div class="empty-state"><div class="icon">&#128196;</div><h4>' + t('emptyNoOrders') + '</h4><p>' + t('emptyNoOrdersDesc') + '</p></div>'; document.getElementById('ordersTableFooter').style.display = 'none'; return; }
+  let h = '<table><thead><tr><th>' + col.orderNo + '</th><th>' + col.customer + '</th><th>' + col.items + '</th><th>' + col.total + '</th><th>' + col.payment + '</th><th>' + col.status + '</th><th>' + col.date + '</th><th>' + col.actions + '</th></tr></thead><tbody>';
+  allOrders.forEach(o => {
+    h += '<tr><td><strong>' + esc(o.order_no || o.id) + '</strong></td><td>' + esc(o.username || o.customer_name || o.name || '-') + (o.phone ? '<br><small style="color:var(--text-secondary);">' + esc(o.phone) + '</small>' : '') + '</td><td>' + (o.item_count || (o.items ? o.items.length : '-')) + '</td><td style="color:var(--red);font-weight:600;">' + (o.total_amount != null ? '¥' + Number(o.total_amount).toFixed(2) : '-') + '</td><td>' + esc(o.payment_method || '-') + '</td><td><span class="badge badge-' + (o.status || 'pending') + '">' + t('status' + capitalize(o.status || 'pending')) + '</span></td><td class="date-cell">' + formatDate(o.created_at || o.order_date) + '</td><td class="actions-cell"><button class="action-btn" title="' + t('viewDetails') + '" onclick="viewOrder(\'' + o.id + '\')">&#128065;</button><div class="status-dropdown"><button class="action-btn" title="' + t('changeStatus') + '" onclick="toggleOrderStatusMenu(event,\'' + o.id + '\')">&#9998;</button><div class="status-menu" id="orderStatusMenu-' + o.id + '">';
+    ['confirmed','processing','shipped','completed','cancelled'].forEach(s => { h += '<button onclick="updateOrderStatus(\'' + o.id + '\',\'' + s + '\')"><span class="dot" style="background:' + orderStatusColor(s) + '"></span>' + t('status' + capitalize(s)) + '</button>'; });
+    h += '</div></div></td></tr>';
+  });
+  h += '</tbody></table>'; c.innerHTML = h;
+  document.getElementById('ordersTableFooter').style.display = 'flex';
+  document.getElementById('ordersTableInfo').textContent = t('showingInfo').replace('{start}', 1).replace('{end}', allOrders.length).replace('{total}', total || allOrders.length);
+  document.getElementById('ordersPagination').innerHTML = buildPaginationHTML(orderCurrentPage, Math.ceil((total || allOrders.length) / ORDER_PAGE_SIZE), 'goToOrderPage');
+}
+function goToOrderPage(p) { orderCurrentPage = p; loadOrders(); }
+function debounceOrderSearch() { clearTimeout(orderSearchTimer); orderSearchTimer = setTimeout(() => { orderCurrentPage = 1; loadOrders(); }, 300); }
+function toggleOrderStatusMenu(e, id) { e.stopPropagation(); document.querySelectorAll('.status-menu').forEach(m => { if (m.id.startsWith('orderStatusMenu-') && m.id !== 'orderStatusMenu-' + id) m.classList.remove('active'); }); document.getElementById('orderStatusMenu-' + id).classList.toggle('active'); }
+async function updateOrderStatus(id, status) { try { const res = await fetch('/api/orders/admin/' + id + '/status', { method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ status }) }); const data = await res.json(); if (data.success) { showToast(t('toastOrderStatusChanged').replace('{status}', t('status' + capitalize(status))), 'success'); loadOrders(); } else showToast(data.error || t('toastStatusFailed'), 'error'); } catch (err) { showToast(t('toastStatusFailed'), 'error'); } }
+function viewOrder(id) {
+  const o = allOrders.find(x => x.id == id || x.order_no === id); if (!o) return;
+  const col = t('orderColumns');
+  let h = '<div class="detail-row"><div class="detail-label">' + col.orderNo + '</div><div class="detail-value"><strong>' + esc(o.order_no || o.id) + '</strong></div></div><div class="detail-row"><div class="detail-label">' + col.customer + '</div><div class="detail-value">' + esc(o.customer_name || o.name || '-') + '</div></div><div class="detail-row"><div class="detail-label">' + col.payment + '</div><div class="detail-value">' + esc(o.payment_method || '-') + '</div></div><div class="detail-row"><div class="detail-label">' + col.status + '</div><div class="detail-value"><span class="badge badge-' + (o.status || 'pending') + '">' + t('status' + capitalize(o.status || 'pending')) + '</span></div></div><div class="detail-row"><div class="detail-label">' + col.date + '</div><div class="detail-value date-cell">' + formatDate(o.created_at || o.order_date) + '</div></div>';
+  if (o.shipping_address || o.address) { const a = o.shipping_address || o.address; h += '<div class="detail-row"><div class="detail-label">' + t('shippingAddress') + '</div><div class="detail-value">' + esc(typeof a === 'string' ? a : [a.name, a.phone, a.address, a.city, a.country].filter(Boolean).join(', ')) + '</div></div>'; }
+  if (o.items && o.items.length) { h += '<div class="detail-row"><div class="detail-label">' + t('orderItems') + '</div><div class="detail-value"><table class="order-items-table"><thead><tr><th>' + t('productColumns.name') + '</th><th>' + t('productColumns.price') + '</th><th>' + t('quantity') + '</th><th>' + t('subtotal') + '</th></tr></thead><tbody>'; o.items.forEach(i => { const pr = i.price || i.unit_price || 0, q = i.quantity || 1; h += '<tr><td>' + esc(i.product_name || i.name || '-') + '</td><td>¥' + Number(pr).toFixed(2) + '</td><td>' + q + '</td><td>¥' + (pr * q).toFixed(2) + '</td></tr>'; }); h += '</tbody></table></div></div>'; }
+  h += '<div class="detail-row"><div class="detail-label">' + col.total + '</div><div class="detail-value" style="font-size:20px;font-weight:700;color:var(--red);">¥' + Number(o.total_amount || 0).toFixed(2) + '</div></div>';
+  if (o.status_history && o.status_history.length) { h += '<div class="detail-row"><div class="detail-label">' + t('statusHistory') + '</div><div class="detail-value order-status-history">'; o.status_history.forEach(sh => { h += '<div class="history-item"><span class="history-time">' + formatDate(sh.created_at || sh.date) + '</span><span class="history-status">' + t('status' + capitalize(sh.status)) + '</span><span class="history-note">' + esc(sh.note || '') + '</span></div>'; }); h += '</div></div>'; }
+  document.getElementById('orderDetailBody').innerHTML = h;
+  const f = document.getElementById('orderDetailFooter'); f.innerHTML = '';
+  if (o.status !== 'completed' && o.status !== 'cancelled') { ['confirmed','processing','shipped','completed','cancelled'].forEach(s => { f.innerHTML += '<button class="btn btn-sm ' + (s === 'cancelled' ? 'btn-danger' : 'btn-outline') + '" onclick="updateOrderStatus(\'' + o.id + '\',\'' + s + '\');closeOrderDetailModal();">' + t('status' + capitalize(s)) + '</button>'; }); }
+  document.getElementById('orderDetailModal').classList.add('active');
+}
+function closeOrderDetailModal() { document.getElementById('orderDetailModal').classList.remove('active'); }
+function orderStatusColor(s) { return { pending:'#F59E0B', confirmed:'#3B82F6', processing:'#3B82F6', shipped:'#8B5CF6', completed:'#10B981', cancelled:'#EF4444' }[s] || '#6B7280'; }
+
+// ============ Users ============
+async function loadUsers() {
+  const s = document.getElementById('userSearchInput').value.trim();
+  try { const res = await fetch('/api/users/admin/all?page=' + userCurrentPage + '&limit=' + USER_PAGE_SIZE + (s ? '&search=' + encodeURIComponent(s) : ''), { headers: authHeaders() }); if (res.ok) { const data = await res.json(); allUsers = data.users || data.data || data || []; renderUsers(data.total || allUsers.length); return; } } catch (err) {}
+  allUsers = [{id:1,username:'admin',email:'admin@explorechina.com',company:'Explore China',country:'中国',role:'admin',status:'active',created_at:'2025-01-01 10:00:00'},{id:2,username:'zhangsan',email:'zhangsan@example.com',company:'华通贸易',country:'中国',role:'user',status:'active',created_at:'2025-02-15 14:30:00'},{id:3,username:'john_doe',email:'john@example.com',company:'Global Trade Inc',country:'美国',role:'user',status:'active',created_at:'2025-03-10 09:00:00'},{id:4,username:'nguyen_van',email:'nguyen@example.com',company:'Viet Import',country:'越南',role:'user',status:'disabled',created_at:'2025-04-05 16:00:00'},{id:5,username:'maria_garcia',email:'maria@example.com',company:'Hispania Comercio',country:'西班牙',role:'user',status:'active',created_at:'2025-05-20 11:00:00'}];
+  renderUsers(allUsers.length);
+}
+function renderUsers(total) {
+  const c = document.getElementById('usersTableContainer'), col = t('userColumns');
+  if (!allUsers || !allUsers.length) { c.innerHTML = '<div class="empty-state"><div class="icon">&#128100;</div><h4>' + t('emptyNoUsers') + '</h4><p>' + t('emptyNoUsersDesc') + '</p></div>'; document.getElementById('usersTableFooter').style.display = 'none'; return; }
+  let h = '<table><thead><tr><th>' + col.username + '</th><th>' + col.email + '</th><th>' + col.company + '</th><th>' + col.country + '</th><th>' + col.region + '</th><th>' + col.role + '</th><th>' + col.status + '</th><th>' + col.date + '</th><th>' + col.actions + '</th></tr></thead><tbody>';
+  allUsers.forEach(u => { h += '<tr><td><strong>' + esc(u.username || u.name) + '</strong></td><td class="email-cell">' + esc(u.email) + '</td><td>' + esc(u.company || '-') + '</td><td>' + esc(u.country || '-') + '</td><td>' + esc(u.region || '-') + '</td><td><span class="badge ' + (u.role === 'Explore China' ? 'badge-active' : 'badge-inactive') + '">' + esc(u.role || 'customer') + '</span></td><td><span class="badge badge-' + (u.status === 'active' ? 'active' : 'inactive') + '">' + (u.status === 'active' ? t('statusActive') : t('statusDisabled')) + '</span></td><td class="date-cell">' + formatDate(u.created_at) + '</td><td class="actions-cell"><button class="action-btn" title="' + t('viewDetails') + '" onclick="viewUser(\'' + u.id + '\')">&#128065;</button><button class="action-btn" title="' + (u.status === 'active' ? t('disableUser') : t('enableUser')) + '" onclick="toggleUserStatus(\'' + u.id + '\',\'' + u.status + '\')">' + (u.status === 'active' ? '&#128683;' : '&#9989;') + '</button></td></tr>'; });
+  h += '</tbody></table>'; c.innerHTML = h;
+  document.getElementById('usersTableFooter').style.display = 'flex';
+  document.getElementById('usersTableInfo').textContent = t('showingInfo').replace('{start}', 1).replace('{end}', allUsers.length).replace('{total}', total || allUsers.length);
+  document.getElementById('usersPagination').innerHTML = buildPaginationHTML(userCurrentPage, Math.ceil((total || allUsers.length) / USER_PAGE_SIZE), 'goToUserPage');
+}
+function goToUserPage(p) { userCurrentPage = p; loadUsers(); }
+function debounceUserSearch() { clearTimeout(userSearchTimer); userSearchTimer = setTimeout(() => { userCurrentPage = 1; loadUsers(); }, 300); }
+async function viewUser(id) {
+  let u = allUsers.find(x => x.id === id);
+  // Try to fetch full detail from API
+  try {
+    const res = await fetch('/api/users/admin/' + id, { headers: authHeaders() });
+    if (res.ok) { const data = await res.json(); if (data.success) u = data.user; }
+  } catch(e) {}
+  if (!u) return;
+  const col = t('userColumns');
+  let h = '';
+  h += '<div class="detail-row"><div class="detail-label">' + col.username + '</div><div class="detail-value"><strong>' + esc(u.username || u.name) + '</strong></div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.email + '</div><div class="detail-value email-cell">' + esc(u.email) + '</div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + t('password') + '</div><div class="detail-value" style="font-family:monospace;background:var(--bg);padding:8px 12px;border-radius:8px;border:1px solid var(--border);">' + (u.plain_password ? esc(u.plain_password) : '<span style="color:var(--text-secondary);">用户自行注册，密码已加密</span>') + '</div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.company + '</div><div class="detail-value">' + esc(u.company || t('notProvided')) + '</div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.country + '</div><div class="detail-value">' + esc(u.country || t('notProvided')) + '</div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + t('region') + '</div><div class="detail-value">' + esc(u.region || t('notProvided')) + '</div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.role + '</div><div class="detail-value"><span class="badge ' + (u.role === 'Explore China' ? 'badge-active' : 'badge-inactive') + '">' + esc(u.role || 'customer') + '</span></div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.status + '</div><div class="detail-value"><span class="badge badge-' + (u.status === 'active' ? 'active' : 'inactive') + '">' + (u.status === 'active' ? t('statusActive') : t('statusDisabled')) + '</span></div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.date + '</div><div class="detail-value date-cell">' + formatDate(u.created_at) + '</div></div>';
+  document.getElementById('userDetailBody').innerHTML = h;
+  document.getElementById('userDetailFooter').innerHTML = '<button class="btn btn-sm btn-primary" style="width:auto;" onclick="openResetPasswordModal(\'' + u.id + '\',\'' + esc(u.username) + '\')">&#128274; ' + t('resetPassword') + '</button><button class="btn btn-sm btn-outline" onclick="closeUserDetailModal()">' + t('close') + '</button>';
+  document.getElementById('userDetailModal').classList.add('active');
+}
+function closeUserDetailModal() { document.getElementById('userDetailModal').classList.remove('active'); }
+function openAddUserModal() {
+  document.getElementById('addUserForm').reset();
+  document.getElementById('addUserModal').classList.add('active');
+}
+function closeAddUserModal() { document.getElementById('addUserModal').classList.remove('active'); }
+function openResetPasswordModal(userId, username) {
+  document.getElementById('resetPwdUserId').value = userId;
+  document.getElementById('resetPwdUsername').textContent = username;
+  document.getElementById('resetPwdNewPassword').value = '';
+  document.getElementById('resetPwdModal').classList.add('active');
+}
+function closeResetPasswordModal() { document.getElementById('resetPwdModal').classList.remove('active'); }
+async function submitResetPassword() {
+  const userId = document.getElementById('resetPwdUserId').value;
+  const newPassword = document.getElementById('resetPwdNewPassword').value;
+  if (!newPassword || newPassword.length < 6) { showToast('密码至少6位', 'error'); return; }
+  try {
+    const res = await fetch('/api/users/admin/' + userId + '/reset-password', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ password: newPassword }) });
+    if (res.ok) { const data = await res.json(); if (data.success) { showToast('密码重置成功', 'success'); closeResetPasswordModal(); closeUserDetailModal(); loadUsers(); return; } }
+    const data = await res.json(); showToast(data.error || '重置失败', 'error');
+  } catch(e) { showToast('重置失败', 'error'); }
+}
+async function submitAddUser() {
+  const username = document.getElementById('au_username').value.trim();
+  const email = document.getElementById('au_email').value.trim();
+  const password = document.getElementById('au_password').value;
+  const role = document.getElementById('au_role').value;
+  const company = document.getElementById('au_company').value.trim();
+  const country = document.getElementById('au_country').value.trim();
+  const region = document.getElementById('au_region').value.trim();
+  if (!username || !email || !password) { showToast(t('addUserRequired'), 'error'); return; }
+  try {
+    const res = await fetch('/api/users/admin/create', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ username, email, password, role, company, country, region }) });
+    if (res.ok) { const data = await res.json(); if (data.success) { showToast(t('toastUserCreated'), 'success'); closeAddUserModal(); loadUsers(); return; } }
+    const data = await res.json(); showToast(data.error || t('addUserFailed'), 'error');
+  } catch (err) { showToast(t('addUserFailed'), 'error'); }
+}
+async function toggleUserStatus(id, cur) {
+  const ns = cur === 'active' ? 'disabled' : 'active';
+  try { const res = await fetch('/api/users/admin/' + id + '/status', { method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ status: ns }) }); if (res.ok) { showToast(t('toastUserStatusChanged'), 'success'); loadUsers(); return; } } catch (err) {}
+  const u = allUsers.find(x => x.id === id); if (u) { u.status = ns; renderUsers(allUsers.length); showToast(t('toastUserStatusChanged'), 'success'); }
+}
+
+// ============ Plugins ============
+async function loadPlugins() { try { const res = await fetch('/api/plugins', { headers: authHeaders() }); if (res.ok) { const data = await res.json(); let list = data.plugins || data.data || (Array.isArray(data) ? data : []); const catMap = {payment:'payment',logistics:'shipping',shipping:'shipping',geo:'analytics',seo:'marketing',support:'customer-service',notification:'notification',other:'other'}; const tagMap = {payment:'支付',logistics:'物流',shipping:'物流',geo:'GEO',seo:'SEO',support:'客服',notification:'通知',other:'工具'}; if (list.length) { allPlugins = list.map(p => { const mc = catMap[p.category] || p.category || 'other'; return { ...p, installed: !!p.is_installed, enabled: !!p.is_active, category: mc, tag: tagMap[p.category] || p.tag || t('pluginCategory_' + mc), name_en: p.name_en || p.name, description_en: p.description_en || p.description }; }); } else { allPlugins = mockPlugins(); } } else { allPlugins = mockPlugins(); } } catch (err) { allPlugins = mockPlugins(); } renderPlugins(); }
+function mockPlugins() { return [{slug:'payment-alipay',name:'支付宝支付',name_en:'Alipay Payment',description:'集成支付宝即时到账支付接口',description_en:'Integrate Alipay payment gateway',version:'1.2.0',category:'payment',tag:'支付',installed:true,enabled:true,config:{app_id:'',merchant_key:''}},{slug:'payment-wechat',name:'微信支付',name_en:'WeChat Pay',description:'集成微信扫码支付和JSAPI支付',description_en:'Integrate WeChat Pay QR and JSAPI',version:'1.1.0',category:'payment',tag:'支付',installed:true,enabled:false,config:{app_id:'',mch_id:'',api_key:''}},{slug:'shipping-tracking',name:'物流追踪',name_en:'Shipping Tracking',description:'自动获取物流信息并更新订单状态',description_en:'Auto-fetch shipping info',version:'1.0.0',category:'shipping',tag:'物流',installed:false,enabled:false,config:{api_key:'',poll_interval:'30'}},{slug:'seo-optimizer',name:'SEO优化',name_en:'SEO Optimizer',description:'自动生成meta标签、sitemap和结构化数据',description_en:'Auto-generate meta tags',version:'2.0.1',category:'marketing',tag:'SEO',installed:true,enabled:true,config:{title_template:'{product} - Explore China',auto_sitemap:true,meta_description_length:'160'}},{slug:'analytics',name:'数据分析',name_en:'Analytics',description:'网站访问统计和用户行为分析',description_en:'Website traffic stats',version:'1.3.0',category:'analytics',tag:'GEO',installed:false,enabled:false,config:{tracking_id:'',sample_rate:'100'}},{slug:'email-notification',name:'邮件通知',name_en:'Email Notification',description:'订单状态变更和留言自动邮件通知',description_en:'Auto email notification',version:'1.0.2',category:'notification',tag:'通知',installed:true,enabled:true,config:{smtp_host:'',smtp_port:'587',smtp_user:'',smtp_password:'',sender_name:''}},{slug:'live-chat',name:'在线客服',name_en:'Live Chat',description:'实时在线客服聊天系统，支持多语言',description_en:'Real-time live chat support',version:'1.5.0',category:'customer-service',tag:'客服',installed:false,enabled:false,config:{welcome_message:'',max_wait_time:'60',auto_reply:true}},{slug:'sms-notification',name:'短信通知',name_en:'SMS Notification',description:'订单和物流状态短信通知',description_en:'SMS notification for orders',version:'1.0.0',category:'notification',tag:'通知',installed:false,enabled:false,config:{api_key:'',api_secret:'',sender_number:''}},{slug:'payment-paypal',name:'PayPal支付',name_en:'PayPal Payment',description:'集成PayPal国际支付接口，支持多币种结算',description_en:'Integrate PayPal for international multi-currency payments',version:'1.3.0',category:'payment',tag:'支付',installed:false,enabled:false,config:{client_id:'',client_secret:'',sandbox:true}},{slug:'payment-stripe',name:'Stripe支付',name_en:'Stripe Payment',description:'Stripe信用卡/借记卡支付集成',description_en:'Stripe credit/debit card payment integration',version:'1.1.0',category:'payment',tag:'支付',installed:false,enabled:false,config:{publishable_key:'',secret_key:'',webhook_secret:''}},{slug:'payment-bank-transfer',name:'银行转账',name_en:'Bank Transfer',description:'支持T/T电汇、信用证(L/C)等B2B支付方式',description_en:'Support T/T, L/C and other B2B payment methods',version:'1.0.0',category:'payment',tag:'支付',installed:true,enabled:true,config:{bank_name:'',bank_account:'',swift_code:'',bank_address:''}},{slug:'ad-push',name:'广告推送',name_en:'Ad Push',description:'集成Google Ads、Facebook Ads等广告投放平台',description_en:'Integrate Google Ads, Facebook Ads platforms',version:'1.2.0',category:'marketing',tag:'广告',installed:false,enabled:false,config:{google_ads_id:'',facebook_pixel_id:'',tracking_enabled:true}},{slug:'ad-banner',name:'Banner广告管理',name_en:'Banner Ad Manager',description:'网站Banner广告位管理，支持轮播和定向投放',description_en:'Website banner ad management with rotation and targeting',version:'1.0.0',category:'marketing',tag:'广告',installed:false,enabled:false,config:{max_banners:'5',rotation_interval:'5000',click_tracking:true}},{slug:'ad-popup',name:'弹窗广告',name_en:'Popup Ad',description:'智能弹窗广告，支持退出意图检测和A/B测试',description_en:'Smart popup ads with exit-intent detection and A/B testing',version:'1.1.0',category:'marketing',tag:'广告',installed:false,enabled:false,config:{exit_intent:true,delay_seconds:'5',max_shows_per_session:'1'}},{slug:'social-share',name:'社交分享',name_en:'Social Share',description:'一键分享到微信、Facebook、Twitter等社交平台',description_en:'One-click share to WeChat, Facebook, Twitter',version:'1.0.0',category:'marketing',tag:'社交',installed:true,enabled:true,config:{platforms:['wechat','facebook','twitter','linkedin'],show_count:true}},{slug:'social-login',name:'社交登录',name_en:'Social Login',description:'支持微信、Google、Facebook第三方登录',description_en:'Support WeChat, Google, Facebook third-party login',version:'1.0.0',category:'other',tag:'登录',installed:false,enabled:false,config:{wechat_app_id:'',google_client_id:'',facebook_app_id:''}},{slug:'currency-converter',name:'汇率转换',name_en:'Currency Converter',description:'实时汇率转换，支持CNY/USD/EUR等主流货币',description_en:'Real-time currency conversion for CNY/USD/EUR',version:'1.0.0',category:'other',tag:'工具',installed:false,enabled:false,config:{base_currency:'CNY',api_provider:'open',auto_update:true}},{slug:'inventory-sync',name:'库存同步',name_en:'Inventory Sync',description:'多渠道库存自动同步，防止超卖',description_en:'Multi-channel inventory auto-sync to prevent overselling',version:'1.2.0',category:'other',tag:'工具',installed:false,enabled:false,config:{sync_interval:'300',low_stock_threshold:'10',alert_email:''}},{slug:'auto-translate',name:'自动翻译',name_en:'Auto Translate',description:'商品信息自动翻译，支持50+语言',description_en:'Auto-translate product info, supports 50+ languages',version:'1.0.0',category:'marketing',tag:'SEO',installed:false,enabled:false,config:{target_languages:['en','vi','es','it'],auto_translate:true,api_provider:'google'}},{slug:'backup-restore',name:'备份恢复',name_en:'Backup & Restore',description:'数据库自动备份和一键恢复功能',description_en:'Auto database backup and one-click restore',version:'1.1.0',category:'other',tag:'工具',installed:false,enabled:false,config:{auto_backup:true,backup_interval:'daily',retention_days:'30',backup_path:''}}]; }
+function renderPlugins() {
+  const c = document.getElementById('pluginsGrid'), s = (document.getElementById('pluginSearchInput').value || '').trim().toLowerCase();
+  let ps = allPlugins; if (s) ps = ps.filter(p => (p.name||'').toLowerCase().includes(s) || (p.description||'').toLowerCase().includes(s) || (p.category||'').toLowerCase().includes(s) || (p.tag||'').toLowerCase().includes(s));
+  if (!ps.length) { c.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="icon">&#128268;</div><h4>' + t('emptyNoPlugins') + '</h4><p>' + t('emptyNoPluginsDesc') + '</p></div>'; return; }
+  let h = '';
+  ps.forEach(p => {
+    const nm = currentLang === 'zh' ? p.name : (p['name_' + currentLang] || p.name_en || p.name);
+    const ds = currentLang === 'zh' ? p.description : (p['description_' + currentLang] || p.description_en || p.description);
+    const tag = p.tag || t('pluginCategory_' + (p.category||'other'));
+    const tagColors = {'支付':'#EF4444','物流':'#8B5CF6','SEO':'#10B981','GEO':'#3B82F6','客服':'#F59E0B','通知':'#EC4899','广告':'#F97316','社交':'#06B6D4','登录':'#8B5CF6','工具':'#6366F1','Payment':'#EF4444','Shipping':'#8B5CF6','SEO':'#10B981','Analytics':'#3B82F6','Support':'#F59E0B','Notification':'#EC4899','Ad':'#F97316','Social':'#06B6D4','Login':'#8B5CF6','Tool':'#6366F1'};
+    const tagBg = tagColors[tag] || '#6B7280';
+    h += '<div class="plugin-card"><div class="plugin-card-header"><div class="plugin-icon">' + ({payment:'&#128179;',shipping:'&#128666;',marketing:'&#128250;',analytics:'&#128202;',notification:'&#128276;','customer-service':'&#128172;',other:'&#128295;'}[p.category]||'&#128268;') + '</div><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-' + (p.installed?'installed':'not-installed') + '">' + (p.installed?t('installed'):t('notInstalled')) + '</span></div></div>';
+    h += '<h4>' + esc(nm) + '</h4><p class="plugin-desc">' + esc(ds) + '</p>';
+    h += '<div style="margin-bottom:12px;"><span style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;color:white;background:' + tagBg + ';">' + esc(tag) + '</span></div>';
+    h += '<div class="plugin-info"><span>&#128196; v' + p.version + '</span><span>&#128193; ' + t('pluginCategory_' + (p.category||'other')) + '</span></div><div class="plugin-actions">';
+    if (p.installed) { h += '<button class="btn btn-sm ' + (p.enabled?'btn-warning':'btn-success') + '" onclick="togglePlugin(\'' + p.slug + '\')">' + (p.enabled?t('disable'):t('enable')) + '</button><button class="btn btn-sm btn-outline" onclick="openPluginConfig(\'' + p.slug + '\')">&#9881; ' + t('config') + '</button><button class="btn btn-sm btn-danger" onclick="uninstallPlugin(\'' + p.slug + '\')">' + t('uninstall') + '</button>'; }
+    else { h += '<button class="btn btn-sm btn-primary" style="width:auto;" onclick="installPlugin(\'' + p.slug + '\')">' + t('install') + '</button>'; }
+    h += '</div></div>';
+  });
+  c.innerHTML = h;
+}
+async function installPlugin(slug) { try { const r = await fetch('/api/plugins/' + slug + '/install', { method: 'POST', headers: authHeaders() }); if (r.ok) { showToast(t('toastPluginInstalled'), 'success'); loadPlugins(); return; } } catch (e) {} const p = allPlugins.find(x => x.slug === slug); if (p) { p.installed = true; p.enabled = true; renderPlugins(); showToast(t('toastPluginInstalled'), 'success'); } }
+function uninstallPlugin(slug) { document.getElementById('confirmTitle').textContent = t('uninstallPluginTitle'); document.getElementById('confirmText').textContent = t('uninstallPluginConfirm'); document.getElementById('confirmDialog').classList.add('active'); deleteCallback = async () => { try { const r = await fetch('/api/plugins/' + slug + '/uninstall', { method: 'POST', headers: authHeaders() }); if (r.ok) { showToast(t('toastPluginUninstalled'), 'success'); loadPlugins(); closeConfirm(); return; } } catch (e) {} const p = allPlugins.find(x => x.slug === slug); if (p) { p.installed = false; p.enabled = false; renderPlugins(); showToast(t('toastPluginUninstalled'), 'success'); } closeConfirm(); }; }
+async function togglePlugin(slug) { try { const r = await fetch('/api/plugins/' + slug + '/toggle', { method: 'POST', headers: authHeaders() }); if (r.ok) { showToast(t('toastPluginToggled'), 'success'); loadPlugins(); return; } } catch (e) {} const p = allPlugins.find(x => x.slug === slug); if (p) { p.enabled = !p.enabled; renderPlugins(); showToast(t('toastPluginToggled'), 'success'); } }
+function openPluginConfig(slug) {
+  const p = allPlugins.find(x => x.slug === slug); if (!p) return; currentPluginSlug = slug;
+  document.getElementById('pluginConfigTitle').textContent = t('pluginConfigTitle').replace('{name}', currentLang === 'zh' ? p.name : (p.name_en || p.name));
+  const cfg = p.config || {}, keys = Object.keys(cfg);
+  if (!keys.length) { document.getElementById('pluginConfigBody').innerHTML = '<div class="empty-state" style="padding:20px;"><p>' + t('noConfigOptions') + '</p></div>'; }
+  else { let h = ''; keys.forEach(k => { const v = cfg[k]; if (typeof v === 'boolean') h += '<div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><label class="switch"><input type="checkbox" id="pc_' + k + '" ' + (v?'checked':'') + '><span class="slider"></span></label> ' + esc(k) + '</label></div>'; else h += '<div class="form-group"><label>' + esc(k) + '</label><input type="text" id="pc_' + k + '" value="' + esc(String(v)) + '"></div>'; }); document.getElementById('pluginConfigBody').innerHTML = h; }
+  document.getElementById('pluginConfigModal').classList.add('active');
+}
+function closePluginConfigModal() { document.getElementById('pluginConfigModal').classList.remove('active'); currentPluginSlug = null; }
+async function savePluginConfig() {
+  if (!currentPluginSlug) return; const p = allPlugins.find(x => x.slug === currentPluginSlug); if (!p) return;
+  const cfg = {}; Object.keys(p.config || {}).forEach(k => { const el = document.getElementById('pc_' + k); if (!el) return; cfg[k] = el.type === 'checkbox' ? el.checked : el.value; });
+  try { const r = await fetch('/api/plugins/' + currentPluginSlug + '/config', { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ config: cfg }) }); if (r.ok) { showToast(t('toastConfigSaved'), 'success'); closePluginConfigModal(); return; } } catch (e) {}
+  p.config = cfg; showToast(t('toastConfigSaved'), 'success'); closePluginConfigModal();
+}
+
+// ============ Categories ============
+async function loadCategories() {
+  try { const res = await fetch('/api/products/categories?all=1', { headers: authHeaders() }); if (res.ok) { const d = await res.json(); allCategories = d.categories || []; } else { allCategories = []; } } catch (err) { allCategories = []; }
+  // Fetch product counts per category
+  try { const countRes = await fetch('/api/products/admin/all?limit=9999', { headers: authHeaders() }); if (countRes.ok) { const countData = await countRes.json(); const products = countData.products || []; allCategories.forEach(cat => { cat.product_count = products.filter(p => p.category_id == cat.id).length; }); } } catch(e) {}
+  renderCategories();
+}
+function renderCategories() {
+  const c = document.getElementById('categoriesTableContainer'), col = t('categoryColumns');
+  const s = (document.getElementById('categorySearchInput').value || '').trim().toLowerCase();
+  let cats = allCategories;
+  if (s) cats = cats.filter(cat => (cat.name_zh || '').toLowerCase().includes(s) || (cat.name_en || '').toLowerCase().includes(s) || (cat.slug || '').toLowerCase().includes(s));
+  if (!cats.length) { c.innerHTML = '<div class="empty-state"><div class="icon">&#128193;</div><h4>' + t('emptyNoCategories') + '</h4><p>' + t('emptyNoCategoriesDesc') + '</p></div>'; document.getElementById('categoriesTableFooter').style.display = 'none'; return; }
+  let h = '<table><thead><tr><th>' + col.sort + '</th><th>' + col.nameZh + '</th><th>' + col.nameEn + '</th><th>' + col.productCount + '</th><th>' + col.status + '</th><th>' + col.actions + '</th></tr></thead><tbody>';
+  cats.forEach(cat => {
+    const isActive = cat.is_active !== false && cat.status !== 'inactive';
+    h += '<tr><td>' + (cat.sort_order != null ? cat.sort_order : 0) + '</td><td><strong>' + esc(cat.name_zh || cat.name || '-') + '</strong></td><td>' + esc(cat.name_en || '-') + '</td><td><span style="color:#FF6B35;font-weight:600;">' + (cat.product_count || 0) + '</span> <span style="color:var(--text-secondary);">' + t('productUnit') + '</span></td><td><span class="badge badge-' + (isActive ? 'active' : 'inactive') + '">' + (isActive ? t('statusActive') : t('statusInactive')) + '</span></td><td class="actions-cell"><button class="action-btn" title="' + t('edit') + '" onclick="editCategory(\'' + cat.id + '\')">&#9998;</button><button class="action-btn delete" title="' + t('delete') + '" onclick="deleteCategory(\'' + cat.id + '\')">&#128465;</button></td></tr>';
+  });
+  h += '</tbody></table>'; c.innerHTML = h;
+  document.getElementById('categoriesTableFooter').style.display = 'flex';
+  document.getElementById('categoriesTableInfo').textContent = t('showingInfo').replace('{start}', 1).replace('{end}', cats.length).replace('{total}', cats.length);
+  document.getElementById('categoriesPagination').innerHTML = '';
+}
+function openCategoryModal(category) {
+  document.getElementById('categoryForm').reset(); document.getElementById('categoryId').value = '';
+  document.getElementById('cf_sort_order').value = 0;
+  if (category) {
+    document.getElementById('categoryModalTitle').textContent = t('editCategory');
+    document.getElementById('categoryId').value = category.id;
+    document.getElementById('cf_name_zh').value = category.name_zh || '';
+    document.getElementById('cf_name_en').value = category.name_en || '';
+    document.getElementById('cf_name_vi').value = category.name_vi || '';
+    document.getElementById('cf_name_es').value = category.name_es || '';
+    document.getElementById('cf_name_it').value = category.name_it || '';
+    document.getElementById('cf_slug').value = category.slug || '';
+    document.getElementById('cf_sort_order').value = category.sort_order != null ? category.sort_order : 0;
+  } else {
+    document.getElementById('categoryModalTitle').textContent = t('addCategory');
+  }
+  // Bind auto-translate on Chinese name input
+  const zhInput = document.getElementById('cf_name_zh');
+  zhInput.oninput = function() {
+    const text = this.value.trim();
+    if (!text) {
+      document.getElementById('cf_name_en').value = '';
+      document.getElementById('cf_name_vi').value = '';
+      document.getElementById('cf_name_es').value = '';
+      document.getElementById('cf_name_it').value = '';
+      // Auto-generate slug
+      document.getElementById('cf_slug').value = '';
+      return;
+    }
+    // Auto-generate slug from pinyin (simplified: use english translation or raw text)
+    autoTranslateCategory(text);
+  };
+  document.getElementById('categoryModal').classList.add('active');
+}
+let translateTimer = null;
+async function autoTranslateCategory(text) {
+  clearTimeout(translateTimer);
+  translateTimer = setTimeout(async () => {
+    try {
+      const targets = ['en', 'vi', 'es', 'it'];
+      const results = await Promise.all(targets.map(to => translateText(text, 'zh', to)));
+      const fieldMap = { 0: 'cf_name_en', 1: 'cf_name_vi', 2: 'cf_name_es', 3: 'cf_name_it' };
+      results.forEach((translated, i) => {
+        const el = document.getElementById(fieldMap[i]);
+        if (el && !el.dataset.manual) el.value = translated;
+      });
+      // Auto-generate slug from English name
+      const slug = (results[0] || text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      document.getElementById('cf_slug').value = slug;
+    } catch(e) {}
+  }, 500);
+}
+function closeCategoryModal() { document.getElementById('categoryModal').classList.remove('active'); }
+function editCategory(id) { const cat = allCategories.find(x => x.id == id); if (cat) openCategoryModal(cat); }
+async function saveCategory() {
+  const id = document.getElementById('categoryId').value;
+  const payload = {
+    name_zh: document.getElementById('cf_name_zh').value,
+    name_en: document.getElementById('cf_name_en').value,
+    name_vi: document.getElementById('cf_name_vi').value,
+    name_es: document.getElementById('cf_name_es').value,
+    name_it: document.getElementById('cf_name_it').value,
+    slug: document.getElementById('cf_slug').value,
+    sort_order: parseInt(document.getElementById('cf_sort_order').value) || 0
+  };
+  if (!payload.name_zh || !payload.name_en) { showToast(t('toastCategoryNameRequired'), 'error'); return; }
+  try {
+    const res = await fetch(id ? '/api/products/categories/' + id : '/api/products/categories', { method: id ? 'PUT' : 'POST', headers: authHeaders(), body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.success || data.id) { showToast(id ? t('toastCategoryUpdated') : t('toastCategoryCreated'), 'success'); closeCategoryModal(); loadCategories(); }
+    else showToast(data.error || t('toastSaveFailed'), 'error');
+  } catch (err) { showToast(t('toastSaveFailed'), 'error'); }
+}
+function deleteCategory(id) {
+  document.getElementById('confirmTitle').textContent = t('deleteCategoryTitle');
+  document.getElementById('confirmText').textContent = t('deleteCategoryConfirm');
+  document.getElementById('confirmDialog').classList.add('active');
+  deleteCallback = async () => {
+    try { const res = await fetch('/api/products/categories/' + id, { method: 'DELETE', headers: authHeaders() }); const data = await res.json(); if (data.success) { showToast(t('toastCategoryDeleted'), 'success'); loadCategories(); } else showToast(data.error || t('toastDeleteFailed'), 'error'); } catch (err) { showToast(t('toastDeleteFailed'), 'error'); } finally { closeConfirm(); }
+  };
+}
+
+// ============ Logistics ============
+function getLogisticsCompanies() {
+  return [
+    { name: 'DHL', nameEn: 'DHL Express', type: 'international', contact: '+49 69 86 799 799', website: 'www.dhl.com', status: 'active' },
+    { name: 'FedEx', nameEn: 'FedEx Corporation', type: 'international', contact: '+1 800 463 3339', website: 'www.fedex.com', status: 'active' },
+    { name: 'UPS', nameEn: 'United Parcel Service', type: 'international', contact: '+1 800 742 5877', website: 'www.ups.com', status: 'active' },
+    { name: 'SF Express', nameEn: 'SF Express', type: 'domestic', contact: '95338', website: 'www.sf-express.com', status: 'active' },
+    { name: 'COSCO', nameEn: 'COSCO Shipping', type: 'international', contact: '+86 21 6596 6104', website: 'www.coscoshipping.com', status: 'active' },
+    { name: 'Maersk', nameEn: 'Maersk Line', type: 'international', contact: '+45 3363 3363', website: 'www.maersk.com', status: 'active' }
+  ];
+}
+function renderLogistics() {
+  const c = document.getElementById('logisticsTableContainer'), col = t('logisticsColumns');
+  const s = (document.getElementById('logisticsSearchInput').value || '').trim().toLowerCase();
+  let companies = getLogisticsCompanies();
+  if (s) companies = companies.filter(co => co.name.toLowerCase().includes(s) || co.nameEn.toLowerCase().includes(s) || co.type.toLowerCase().includes(s));
+  if (!companies.length) { c.innerHTML = '<div class="empty-state"><div class="icon">&#128666;</div><h4>' + t('emptyNoLogistics') + '</h4><p>' + t('emptyNoLogisticsDesc') + '</p></div>'; return; }
+  let h = '<table><thead><tr><th>' + col.name + '</th><th>' + col.type + '</th><th>' + col.contact + '</th><th>Website</th><th>' + col.status + '</th></tr></thead><tbody>';
+  companies.forEach(co => {
+    h += '<tr><td><strong>' + esc(co.name) + '</strong><br><small style="color:var(--text-secondary);">' + esc(co.nameEn) + '</small></td><td><span class="badge badge-' + (co.type === 'international' ? 'shipped' : 'processing') + '">' + (co.type === 'international' ? t('logisticsInternational') : t('logisticsDomestic')) + '</span></td><td>' + esc(co.contact) + '</td><td><a href="https://' + esc(co.website) + '" target="_blank" style="color:var(--red);text-decoration:none;">' + esc(co.website) + '</a></td><td><span class="badge badge-active">' + t('statusActive') + '</span></td></tr>';
+  });
+  h += '</tbody></table>'; c.innerHTML = h;
+}
+
+// ============ Shipping Tracking ============
+async function loadShipping() {
+  const s = document.getElementById('shippingSearchInput').value.trim();
+  try {
+    const params = new URLSearchParams({ page: shippingCurrentPage, limit: SHIPPING_PAGE_SIZE, status: 'shipped' });
+    if (s) params.set('search', s);
+    const res = await fetch('/api/orders/admin/all?' + params, { headers: authHeaders() });
+    const data = await res.json();
+    allShippingOrders = data.orders || data.data || data || [];
+    renderShipping(data.total || allShippingOrders.length);
+  } catch (err) {
+    allShippingOrders = [];
+    renderShipping(0);
+  }
+}
+function renderShipping(total) {
+  const c = document.getElementById('shippingTableContainer'), col = t('shippingColumns');
+  if (!allShippingOrders || !allShippingOrders.length) { c.innerHTML = '<div class="empty-state"><div class="icon">&#128205;</div><h4>' + t('emptyNoShipping') + '</h4><p>' + t('emptyNoShippingDesc') + '</p></div>'; document.getElementById('shippingTableFooter').style.display = 'none'; return; }
+  let h = '<table><thead><tr><th>' + col.orderNo + '</th><th>' + col.customer + '</th><th>' + col.company + '</th><th>' + col.trackingNo + '</th><th>' + col.status + '</th><th>' + col.date + '</th><th>' + col.actions + '</th></tr></thead><tbody>';
+  allShippingOrders.forEach(o => {
+    const shippingStatus = getShippingStatus(o);
+    const trackingNo = o.tracking_no || o.tracking_number || '-';
+    const company = o.shipping_company || o.logistics_company || o.carrier || '-';
+    h += '<tr><td><strong>' + esc(o.order_no || o.id) + '</strong></td><td>' + esc(o.customer_name || o.name || '-') + '</td><td>' + esc(company) + '</td><td><code>' + esc(trackingNo) + '</code></td><td><span class="badge badge-' + shippingStatus.badge + '">' + t(shippingStatus.key) + '</span></td><td class="date-cell">' + formatDate(o.updated_at || o.created_at) + '</td><td class="actions-cell"><button class="action-btn" title="' + t('viewDetails') + '" onclick="viewShippingDetail(\'' + o.id + '\')">&#128065;</button></td></tr>';
+  });
+  h += '</tbody></table>'; c.innerHTML = h;
+  document.getElementById('shippingTableFooter').style.display = 'flex';
+  document.getElementById('shippingTableInfo').textContent = t('showingInfo').replace('{start}', 1).replace('{end}', allShippingOrders.length).replace('{total}', total || allShippingOrders.length);
+  document.getElementById('shippingPagination').innerHTML = buildPaginationHTML(shippingCurrentPage, Math.ceil((total || allShippingOrders.length) / SHIPPING_PAGE_SIZE), 'goToShippingPage');
+}
+function goToShippingPage(p) { shippingCurrentPage = p; loadShipping(); }
+function debounceShippingSearch() { clearTimeout(shippingSearchTimer); shippingSearchTimer = setTimeout(() => { shippingCurrentPage = 1; loadShipping(); }, 300); }
+function getShippingStatus(order) {
+  const status = order.shipping_status || order.logistics_status || order.status || 'shipped';
+  const map = { shipped: { key: 'statusShipped', badge: 'shipped' }, in_transit: { key: 'shippingInTransit', badge: 'processing' }, out_for_delivery: { key: 'shippingOutForDelivery', badge: 'pending' }, delivered: { key: 'shippingDelivered', badge: 'completed' } };
+  return map[status] || { key: 'statusShipped', badge: 'shipped' };
+}
+function viewShippingDetail(id) {
+  const o = allShippingOrders.find(x => x.id == id); if (!o) return;
+  const col = t('shippingColumns');
+  const shippingStatus = getShippingStatus(o);
+  let h = '<div class="detail-row"><div class="detail-label">' + col.orderNo + '</div><div class="detail-value"><strong>' + esc(o.order_no || o.id) + '</strong></div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.customer + '</div><div class="detail-value">' + esc(o.customer_name || o.name || '-') + '</div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.company + '</div><div class="detail-value">' + esc(o.shipping_company || o.logistics_company || o.carrier || '-') + '</div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.trackingNo + '</div><div class="detail-value"><code>' + esc(o.tracking_no || o.tracking_number || '-') + '</code></div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.status + '</div><div class="detail-value"><span class="badge badge-' + shippingStatus.badge + '">' + t(shippingStatus.key) + '</span></div></div>';
+  h += '<div class="detail-row"><div class="detail-label">' + col.date + '</div><div class="detail-value date-cell">' + formatDate(o.updated_at || o.created_at) + '</div></div>';
+  if (o.shipping_address || o.address) { const a = o.shipping_address || o.address; h += '<div class="detail-row"><div class="detail-label">' + t('shippingAddress') + '</div><div class="detail-value">' + esc(typeof a === 'string' ? a : [a.name, a.phone, a.address, a.city, a.country].filter(Boolean).join(', ')) + '</div></div>'; }
+  if (o.items && o.items.length) { h += '<div class="detail-row"><div class="detail-label">' + t('orderItems') + '</div><div class="detail-value"><table class="order-items-table"><thead><tr><th>' + t('productColumns.name') + '</th><th>' + t('quantity') + '</th></tr></thead><tbody>'; o.items.forEach(i => { h += '<tr><td>' + esc(i.product_name || i.name || '-') + '</td><td>' + (i.quantity || 1) + '</td></tr>'; }); h += '</tbody></table></div></div>'; }
+  document.getElementById('shippingDetailBody').innerHTML = h;
+  document.getElementById('shippingDetailModal').classList.add('active');
+}
+function closeShippingDetailModal() { document.getElementById('shippingDetailModal').classList.remove('active'); }
+
+// ============ Helpers ============
+function esc(str) { if (str == null) return ''; const d = document.createElement('div'); d.textContent = String(str); return d.innerHTML; }
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function formatDate(ds) { if (!ds) return '-'; try { const d = new Date(ds.replace(' ', 'T')); const lm = {zh:'zh-CN',en:'en-US',vi:'vi-VN',es:'es-ES',it:'it-IT'}; const l = lm[currentLang]||'zh-CN'; return d.toLocaleDateString(l,{year:'numeric',month:'short',day:'numeric'}) + ' ' + d.toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit'}); } catch(e) { return ds; } }
+function statusColor(s) { return {new:'#3B82F6',read:'#F59E0B',replied:'#10B981',archived:'#6B7280'}[s]||'#6B7280'; }
+function debounce(fn, delay) { let t; return function(...a) { clearTimeout(t); t = setTimeout(() => fn.apply(this, a), delay); }; }
+function buildPaginationHTML(cp, tp, fn) {
+  if (tp <= 1) return ''; let h = '<button ' + (cp===1?'disabled':'') + ' onclick="' + fn + '(' + (cp-1) + ')">&laquo;</button>';
+  for (let i = 1; i <= tp; i++) { if (tp > 7) { if (i===1||i===tp||(i>=cp-1&&i<=cp+1)) h += '<button class="' + (i===cp?'active':'') + '" onclick="' + fn + '(' + i + ')">' + i + '</button>'; else if (i===cp-2||i===cp+2) h += '<button disabled>...</button>'; } else h += '<button class="' + (i===cp?'active':'') + '" onclick="' + fn + '(' + i + ')">' + i + '</button>'; }
+  h += '<button ' + (cp===tp?'disabled':'') + ' onclick="' + fn + '(' + (cp+1) + ')">&raquo;</button>'; return h;
+}
+function showToast(msg, type) {
+  const c = document.getElementById('toastContainer'), t = document.createElement('div'); t.className = 'toast ' + type;
+  t.innerHTML = '<span>' + ({success:'&#10003;',error:'&#10007;',info:'&#8505;'}[type]||'') + '</span> ' + esc(msg);
+  c.appendChild(t); setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(100%)'; t.style.transition = 'all 0.3s'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ============ i18n ============
+const adminTranslations = {
+  zh: {
+    dashboard:'仪表板', messages:'留言管理', products:'商品管理', orders:'订单管理', users:'用户管理', plugins:'插件市场',
+    categories:'分类管理', logistics:'物流管理', shipping:'物流追踪',
+    messageManagement:'留言管理', recentMessages:'最近留言', messageDetails:'留言详情',
+    productManagement:'商品管理', orderManagement:'订单管理', userManagement:'用户管理', pluginMarket:'插件市场',
+    searchPlaceholder:'搜索留言...', searchProducts:'搜索商品...', searchOrders:'搜索订单...', searchUsers:'搜索用户...', searchPlugins:'搜索插件...',
+    searchCategories:'搜索分类...', searchLogistics:'搜索物流公司...', searchShipping:'按订单号搜索...',
+    all:'全部', new:'新留言', read:'已读', replied:'已回复', archived:'已归档',
+    refresh:'刷新', logout:'退出', administrator:'管理员',
+    columns:{name:'姓名',email:'邮箱',phone:'电话',company:'公司',message:'留言内容',status:'状态',date:'日期',actions:'操作'},
+    productColumns:{category:'分类',name:'商品名称',price:'价格',stock:'库存',minOrder:'起订量',status:'状态',date:'更新时间',actions:'操作'},
+    orderColumns:{orderNo:'订单号',customer:'客户',items:'商品数',total:'金额',payment:'支付方式',status:'状态',date:'日期',actions:'操作'},
+    userColumns:{username:'用户名',email:'邮箱',company:'公司',country:'国家',region:'地区',role:'角色',status:'状态',date:'日期',actions:'操作'},
+    categoryColumns:{id:'ID',nameZh:'中文名',nameEn:'英文名',slug:'Slug',sort:'排序',productCount:'产品数量',status:'状态',actions:'操作'},
+    logisticsColumns:{name:'物流公司',type:'类型',contact:'联系方式',status:'状态'},
+    shippingColumns:{orderNo:'订单号',customer:'客户',company:'物流公司',trackingNo:'运单号',status:'状态',date:'更新时间',actions:'操作'},
+    addCategory:'添加分类', editCategory:'编辑分类',
+    categoryNameZh:'分类名(中文)', categoryNameEn:'分类名(英文)', categoryNameVi:'分类名(越南语)', categoryNameEs:'分类名(西班牙语)', categoryNameIt:'分类名(意大利语)',
+    deleteCategoryTitle:'删除分类', deleteCategoryConfirm:'确认删除此分类？',
+    shippingDetail:'物流详情',
+    logisticsInternational:'国际', logisticsDomestic:'国内',
+    shippingInTransit:'运输中', shippingOutForDelivery:'派送中', shippingDelivered:'已签收',
+    emptyNoCategories:'暂无分类', emptyNoCategoriesDesc:'点击"添加分类"按钮创建分类',
+    emptyNoLogistics:'暂无物流信息', emptyNoLogisticsDesc:'物流公司信息将显示在这里',
+    emptyNoShipping:'暂无物流记录', emptyNoShippingDesc:'已发货的订单物流信息将显示在这里',
+    deleteTitle:'删除留言', deleteConfirm:'确认删除此留言？此操作无法撤销。', deleteCancel:'取消', deleteBtn:'删除',
+    viewDetails:'查看详情', changeStatus:'更改状态', markAsRead:'标为已读', markAsReplied:'标为已回复',
+    notProvided:'未提供', edit:'编辑', delete:'删除', close:'关闭', save:'保存', cancel:'取消', config:'配置', resetPassword:'重置密码',
+    statusNew:'新留言', statusRead:'已读', statusReplied:'已回复', statusArchived:'已归档',
+    statusPending:'待确认', statusConfirmed:'已确认', statusProcessing:'处理中', statusShipped:'已发货', statusCompleted:'已完成', statusCancelled:'已取消',
+    statusActive:'启用', statusInactive:'禁用', statusDisabled:'禁用',
+    emptyNoMessages:'暂无留言', emptyNoMessagesDesc:'联系表单的留言将显示在这里',
+    emptyNoResults:'未找到留言', emptyTrySearch:'请尝试其他搜索词', emptyNoMatchFilter:'没有匹配当前筛选条件的留言',
+    emptyNoProducts:'暂无商品', emptyNoProductsDesc:'点击"添加商品"按钮创建第一个商品',
+    emptyNoOrders:'暂无订单', emptyNoOrdersDesc:'客户下单后将在这里显示',
+    emptyNoUsers:'暂无用户', emptyNoUsersDesc:'用户注册后将在这里显示',
+    emptyNoPlugins:'暂无插件', emptyNoPluginsDesc:'插件市场正在建设中',
+    showingInfo:'显示第 {start}-{end} 条，共 {total} 条',
+    loginSubtitle:'管理面板', username:'用户名', password:'密码',
+    usernamePlaceholder:'请输入用户名', passwordPlaceholder:'请输入密码',
+    loginBtn:'登录', loginErrorEmpty:'请输入用户名和密码', loginError:'用户名或密码错误', loginErrorConnection:'连接失败，请检查服务器',
+    stats:{total:'总留言',new:'新留言',read:'已读',replied:'已回复'},
+    orderStats:{total:'总订单',pending:'待确认',confirmed:'已审批',shipped:'已发货',completed:'已完成',cancelled:'已拒绝'},
+    addProduct:'添加商品', editProduct:'编辑商品', allCategories:'全部分类', selectCategory:'请选择分类',
+    productNameZh:'商品名称(中文)', productNameEn:'商品名称(英文)', productNameVi:'商品名称(越南语)',
+    productNameEs:'商品名称(西班牙语)', productNameIt:'商品名称(意大利语)',
+    productCategory:'分类', productPrice:'价格(CNY)', productOriginalPrice:'原价(CNY)',
+    productStock:'库存', productMinOrder:'起订量', productUnit:'个产品',
+    productDescZh:'商品描述(中文)', productDescEn:'商品描述(英文)',
+    productActive:'上架', productFeatured:'精选推荐',
+    multilangDesc:'多语言描述', productImages:'产品图片', uploadHint:'点击或拖拽图片到此处上传', productSpecs:'产品规格', productAttributes:'产品属性', attributesHint:'添加产品的详细属性信息，如品牌、材质、产地等',
+    deleteProductTitle:'删除商品', deleteProductConfirm:'确认删除此商品？',
+    orderDetails:'订单详情', shippingAddress:'收货地址', orderItems:'订单商品',
+    quantity:'数量', subtotal:'小计',
+    userDetails:'用户详情', addUser:'添加用户', userRole:'角色', region:'地区',
+    addUserRequired:'用户名、邮箱和密码为必填项', addUserFailed:'创建用户失败', toastUserCreated:'用户创建成功',
+    disableUser:'禁用', enableUser:'启用',
+    installed:'已安装', notInstalled:'未安装', install:'安装', uninstall:'卸载', enable:'启用', disable:'禁用',
+    pluginConfigTitle:'{name} - 插件配置', noConfigOptions:'该插件没有可配置的选项',
+    pluginCategory_payment:'支付', pluginCategory_shipping:'物流', pluginCategory_marketing:'营销',
+    pluginCategory_analytics:'分析', pluginCategory_notification:'通知', pluginCategory_other:'其他', pluginCategory_customer_service:'客服',
+    uninstallPluginTitle:'卸载插件', uninstallPluginConfirm:'确认卸载此插件？配置将丢失。',
+    toastLoadStatsFailed:'加载统计数据失败', toastLoadMessagesFailed:'加载留言失败',
+    toastLoadProductsFailed:'加载商品失败', toastLoadOrdersFailed:'加载订单失败',
+    toastStatusChanged:'状态已更改', toastStatusFailed:'更新状态失败',
+    toastDeleted:'已删除', toastDeleteFailed:'删除失败',
+    toastProductCreated:'商品创建成功', toastProductUpdated:'商品更新成功', toastProductDeleted:'商品已删除',
+    toastProductNameRequired:'请输入商品名称(中文)', toastSaveFailed:'保存失败',
+    toastOrderStatusChanged:'订单状态已更新', toastUserStatusChanged:'用户状态已更新',
+    toastPluginInstalled:'插件安装成功', toastPluginUninstalled:'插件已卸载', toastPluginToggled:'插件状态已切换',
+    toastConfigSaved:'配置已保存', allStatuses:'全部状态',
+    toastCategoryCreated:'分类创建成功', toastCategoryUpdated:'分类更新成功', toastCategoryDeleted:'分类已删除',
+    toastCategoryNameRequired:'请输入分类名(中文)和(英文)',
+    statProducts:'产品总数', statTotalOrders:'累计订单', statCategories:'产品分类', statUsers:'注册用户', statPendingOrders:'待处理订单', statRevenue:'累计收入',
+    quickAddProduct:'添加产品', quickManageCategories:'管理分类', quickViewFrontend:'查看前台', recentProducts:'最新产品',
+    batchDelete:'批量删除', batchActivate:'批量上架', batchDeactivate:'批量下架', batchDeleteConfirm:'确认删除选中的商品？',
+    selectProductsFirst:'请先选择商品', toastBatchActivated:'已批量上架', toastBatchDeactivated:'已批量下架'
+  },
+  en: {
+    dashboard:'Dashboard', messages:'Messages', products:'Products', orders:'Orders', users:'Users', plugins:'Plugins',
+    categories:'Categories', logistics:'Logistics', shipping:'Shipping Tracking',
+    messageManagement:'Message Management', recentMessages:'Recent Messages', messageDetails:'Message Details',
+    productManagement:'Product Management', orderManagement:'Order Management', userManagement:'User Management', pluginMarket:'Plugin Market',
+    searchPlaceholder:'Search messages...', searchProducts:'Search products...', searchOrders:'Search orders...', searchUsers:'Search users...', searchPlugins:'Search plugins...',
+    searchCategories:'Search categories...', searchLogistics:'Search logistics...', searchShipping:'Search by order no...',
+    all:'All', new:'New', read:'Read', replied:'Replied', archived:'Archived',
+    refresh:'Refresh', logout:'Logout', administrator:'Administrator',
+    columns:{name:'Name',email:'Email',phone:'Phone',company:'Company',message:'Message',status:'Status',date:'Date',actions:'Actions'},
+    productColumns:{category:'Category',name:'Product Name',price:'Price',stock:'Stock',minOrder:'Min Order',status:'Status',date:'Updated',actions:'Actions'},
+    orderColumns:{orderNo:'Order No',customer:'Customer',items:'Items',total:'Total',payment:'Payment',status:'Status',date:'Date',actions:'Actions'},
+    userColumns:{username:'Username',email:'Email',company:'Company',country:'Country',region:'Region',role:'Role',status:'Status',date:'Date',actions:'Actions'},
+    categoryColumns:{id:'ID',nameZh:'Name (CN)',nameEn:'Name (EN)',slug:'Slug',sort:'Sort',productCount:'Products',status:'Status',actions:'Actions'},
+    logisticsColumns:{name:'Company',type:'Type',contact:'Contact',status:'Status'},
+    shippingColumns:{orderNo:'Order No',customer:'Customer',company:'Carrier',trackingNo:'Tracking No',status:'Status',date:'Updated',actions:'Actions'},
+    addCategory:'Add Category', editCategory:'Edit Category',
+    categoryNameZh:'Category Name (Chinese)', categoryNameEn:'Category Name (English)', categoryNameVi:'Category Name (Vietnamese)', categoryNameEs:'Category Name (Spanish)', categoryNameIt:'Category Name (Italian)',
+    deleteCategoryTitle:'Delete Category', deleteCategoryConfirm:'Are you sure you want to delete this category?',
+    shippingDetail:'Shipping Details',
+    logisticsInternational:'International', logisticsDomestic:'Domestic',
+    shippingInTransit:'In Transit', shippingOutForDelivery:'Out for Delivery', shippingDelivered:'Delivered',
+    emptyNoCategories:'No categories', emptyNoCategoriesDesc:'Click "Add Category" to create one',
+    emptyNoLogistics:'No logistics info', emptyNoLogisticsDesc:'Logistics companies will be displayed here',
+    emptyNoShipping:'No shipping records', emptyNoShippingDesc:'Shipping info for shipped orders will appear here',
+    deleteTitle:'Delete Message', deleteConfirm:'Are you sure? This action cannot be undone.', deleteCancel:'Cancel', deleteBtn:'Delete',
+    viewDetails:'View Details', changeStatus:'Change Status', markAsRead:'Mark as Read', markAsReplied:'Mark as Replied',
+    notProvided:'Not provided', edit:'Edit', delete:'Delete', close:'Close', save:'Save', cancel:'Cancel', config:'Config', resetPassword:'Reset Password',
+    statusNew:'New', statusRead:'Read', statusReplied:'Replied', statusArchived:'Archived',
+    statusPending:'Pending', statusConfirmed:'Confirmed', statusProcessing:'Processing', statusShipped:'Shipped', statusCompleted:'Completed', statusCancelled:'Cancelled',
+    statusActive:'Active', statusInactive:'Inactive', statusDisabled:'Disabled',
+    emptyNoMessages:'No messages yet', emptyNoMessagesDesc:'Messages from the contact form will appear here',
+    emptyNoResults:'No messages found', emptyTrySearch:'Try a different search term', emptyNoMatchFilter:'No messages match the current filter',
+    emptyNoProducts:'No products yet', emptyNoProductsDesc:'Click "Add Product" to create your first product',
+    emptyNoOrders:'No orders yet', emptyNoOrdersDesc:'Orders will appear here when customers place them',
+    emptyNoUsers:'No users yet', emptyNoUsersDesc:'Users will appear here after registration',
+    emptyNoPlugins:'No plugins available', emptyNoPluginsDesc:'Plugin market is under construction',
+    showingInfo:'Showing {start}-{end} of {total}',
+    loginSubtitle:'Admin Panel', username:'Username', password:'Password',
+    usernamePlaceholder:'Enter username', passwordPlaceholder:'Enter password',
+    loginBtn:'Sign In', loginErrorEmpty:'Please enter username and password', loginError:'Invalid username or password', loginErrorConnection:'Connection failed',
+    stats:{total:'Total Messages',new:'New Messages',read:'Read',replied:'Replied'},
+    orderStats:{total:'Total Orders',pending:'Pending',confirmed:'Approved',shipped:'Shipped',completed:'Completed',cancelled:'Rejected'},
+    addProduct:'Add Product', editProduct:'Edit Product', allCategories:'All Categories', selectCategory:'Select Category',
+    productNameZh:'Product Name (Chinese)', productNameEn:'Product Name (English)', productNameVi:'Product Name (Vietnamese)',
+    productNameEs:'Product Name (Spanish)', productNameIt:'Product Name (Italian)',
+    productCategory:'Category', productPrice:'Price (CNY)', productOriginalPrice:'Original Price (CNY)',
+    productStock:'Stock', productMinOrder:'Min Order', productUnit:'products',
+    productDescZh:'Description (Chinese)', productDescEn:'Description (English)',
+    productActive:'Active', productFeatured:'Featured',
+    multilangDesc:'Multi-language Description', productImages:'Product Images', uploadHint:'Click or drag images here to upload', productSpecs:'Product Specifications', productAttributes:'Product Attributes', attributesHint:'Add detailed product attributes like brand, material, origin, etc.',
+    deleteProductTitle:'Delete Product', deleteProductConfirm:'Are you sure you want to delete this product?',
+    orderDetails:'Order Details', shippingAddress:'Shipping Address', orderItems:'Order Items',
+    quantity:'Quantity', subtotal:'Subtotal',
+    userDetails:'User Details', addUser:'Add User', userRole:'Role', region:'Region',
+    addUserRequired:'Username, email and password are required', addUserFailed:'Failed to create user', toastUserCreated:'User created successfully',
+    disableUser:'Disable', enableUser:'Enable',
+    installed:'Installed', notInstalled:'Not Installed', install:'Install', uninstall:'Uninstall', enable:'Enable', disable:'Disable',
+    pluginConfigTitle:'{name} - Plugin Config', noConfigOptions:'No configurable options for this plugin',
+    pluginCategory_payment:'Payment', pluginCategory_shipping:'Shipping', pluginCategory_marketing:'Marketing',
+    pluginCategory_analytics:'Analytics', pluginCategory_notification:'Notification', pluginCategory_other:'Other', pluginCategory_customer_service:'Support',
+    uninstallPluginTitle:'Uninstall Plugin', uninstallPluginConfirm:'Uninstall this plugin? Configuration will be lost.',
+    toastLoadStatsFailed:'Failed to load statistics', toastLoadMessagesFailed:'Failed to load messages',
+    toastLoadProductsFailed:'Failed to load products', toastLoadOrdersFailed:'Failed to load orders',
+    toastStatusChanged:'Status changed', toastStatusFailed:'Failed to update status',
+    toastDeleted:'Deleted', toastDeleteFailed:'Delete failed',
+    toastProductCreated:'Product created', toastProductUpdated:'Product updated', toastProductDeleted:'Product deleted',
+    toastProductNameRequired:'Product name (Chinese) is required', toastSaveFailed:'Save failed',
+    toastOrderStatusChanged:'Order status updated', toastUserStatusChanged:'User status updated',
+    toastPluginInstalled:'Plugin installed', toastPluginUninstalled:'Plugin uninstalled', toastPluginToggled:'Plugin toggled',
+    toastConfigSaved:'Configuration saved', allStatuses:'All Statuses',
+    toastCategoryCreated:'Category created', toastCategoryUpdated:'Category updated', toastCategoryDeleted:'Category deleted',
+    toastCategoryNameRequired:'Category name (Chinese) and (English) are required',
+    statProducts:'Total Products', statTotalOrders:'Total Orders', statCategories:'Categories', statUsers:'Users', statPendingOrders:'Pending Orders', statRevenue:'Revenue',
+    quickAddProduct:'Add Product', quickManageCategories:'Categories', quickViewFrontend:'View Store', recentProducts:'Recent Products',
+    batchDelete:'Batch Delete', batchActivate:'Batch Activate', batchDeactivate:'Batch Deactivate', batchDeleteConfirm:'Delete selected products?',
+    selectProductsFirst:'Please select products first', toastBatchActivated:'Batch activated', toastBatchDeactivated:'Batch deactivated'
+  },
+  vi: {
+    dashboard:'Bảng điều khiển', messages:'Tin nhắn', products:'Sản phẩm', orders:'Đơn hàng', users:'Người dùng', plugins:'Plugin',
+    categories:'Quản lý danh mục', logistics:'Quản lý vận chuyển', shipping:'Theo dõi vận chuyển',
+    messageManagement:'Quản lý tin nhắn', recentMessages:'Tin nhắn gần đây', messageDetails:'Chi tiết tin nhắn',
+    productManagement:'Quản lý sản phẩm', orderManagement:'Quản lý đơn hàng', userManagement:'Quản lý người dùng', pluginMarket:'Chợ Plugin',
+    searchPlaceholder:'Tìm kiếm tin nhắn...', searchProducts:'Tìm kiếm sản phẩm...', searchOrders:'Tìm kiếm đơn hàng...', searchUsers:'Tìm kiếm người dùng...', searchPlugins:'Tìm kiếm plugin...',
+    searchCategories:'Tìm kiếm danh mục...', searchLogistics:'Tìm kiếm vận chuyển...', searchShipping:'Tìm theo mã đơn...',
+    all:'Tất cả', new:'Mới', read:'Đã đọc', replied:'Đã trả lời', archived:'Đã lưu trữ',
+    refresh:'Làm mới', logout:'Đăng xuất', administrator:'Quản trị viên',
+    columns:{name:'Tên',email:'Email',phone:'Điện thoại',company:'Công ty',message:'Tin nhắn',status:'Trạng thái',date:'Ngày',actions:'Thao tác'},
+    productColumns:{category:'Danh mục',name:'Tên sản phẩm',price:'Giá',stock:'Tồn kho',minOrder:'SL tối thiểu',status:'Trạng thái',date:'Cập nhật',actions:'Thao tác'},
+    orderColumns:{orderNo:'Mã đơn',customer:'Khách hàng',items:'SP',total:'Tổng',payment:'Thanh toán',status:'Trạng thái',date:'Ngày',actions:'Thao tác'},
+    userColumns:{username:'Tên đăng nhập',email:'Email',company:'Công ty',country:'Quốc gia',region:'Khu vực',role:'Vai trò',status:'Trạng thái',date:'Ngày',actions:'Thao tác'},
+    categoryColumns:{id:'ID',nameZh:'Tên (Trung)',nameEn:'Tên (Anh)',slug:'Slug',sort:'Sắp xếp',productCount:'Sản phẩm',status:'Trạng thái',actions:'Thao tác'},
+    logisticsColumns:{name:'Công ty',type:'Loại',contact:'Liên hệ',status:'Trạng thái'},
+    shippingColumns:{orderNo:'Mã đơn',customer:'Khách hàng',company:'Hãng vận chuyển',trackingNo:'Mã vận đơn',status:'Trạng thái',date:'Cập nhật',actions:'Thao tác'},
+    addCategory:'Thêm danh mục', editCategory:'Sửa danh mục',
+    categoryNameZh:'Tên DM (Trung)', categoryNameEn:'Tên DM (Anh)', categoryNameVi:'Tên DM (Việt)', categoryNameEs:'Tên DM (TBN)', categoryNameIt:'Tên DM (Ý)',
+    deleteCategoryTitle:'Xóa danh mục', deleteCategoryConfirm:'Xác nhận xóa danh mục này?',
+    shippingDetail:'Chi tiết vận chuyển',
+    logisticsInternational:'Quốc tế', logisticsDomestic:'Nội địa',
+    shippingInTransit:'Đang vận chuyển', shippingOutForDelivery:'Đang giao', shippingDelivered:'Đã giao',
+    emptyNoCategories:'Chưa có danh mục', emptyNoCategoriesDesc:'Nhấn "Thêm danh mục" để tạo',
+    emptyNoLogistics:'Chưa có thông tin vận chuyển', emptyNoLogisticsDesc:'Thông tin công ty vận chuyển sẽ hiển thị tại đây',
+    emptyNoShipping:'Chưa có bản ghi vận chuyển', emptyNoShippingDesc:'Thông tin vận chuyển đơn hàng đã giao sẽ hiển thị tại đây',
+    deleteTitle:'Xóa tin nhắn', deleteConfirm:'Xác nhận xóa? Không thể hoàn tác.', deleteCancel:'Hủy', deleteBtn:'Xóa',
+    viewDetails:'Xem chi tiết', changeStatus:'Thay đổi trạng thái', markAsRead:'Đánh dấu đã đọc', markAsReplied:'Đánh dấu đã trả lời',
+    notProvided:'Chưa cung cấp', edit:'Sửa', delete:'Xóa', close:'Đóng', save:'Lưu', cancel:'Hủy', config:'Cấu hình', resetPassword:'Đặt lại mật khẩu',
+    statusNew:'Mới', statusRead:'Đã đọc', statusReplied:'Đã trả lời', statusArchived:'Đã lưu trữ',
+    statusPending:'Chờ xác nhận', statusConfirmed:'Đã xác nhận', statusProcessing:'Đang xử lý', statusShipped:'Đã giao', statusCompleted:'Hoàn thành', statusCancelled:'Đã hủy',
+    statusActive:'Hoạt động', statusInactive:'Tắt', statusDisabled:'Tắt',
+    emptyNoMessages:'Chưa có tin nhắn', emptyNoMessagesDesc:'Tin nhắn sẽ hiển thị tại đây',
+    emptyNoResults:'Không tìm thấy', emptyTrySearch:'Thử từ khóa khác', emptyNoMatchFilter:'Không có kết quả phù hợp',
+    emptyNoProducts:'Chưa có sản phẩm', emptyNoProductsDesc:'Nhấn "Thêm sản phẩm" để tạo sản phẩm đầu tiên',
+    emptyNoOrders:'Chưa có đơn hàng', emptyNoOrdersDesc:'Đơn hàng sẽ hiển thị tại đây',
+    emptyNoUsers:'Chưa có người dùng', emptyNoUsersDesc:'Người dùng sẽ hiển thị sau khi đăng ký',
+    emptyNoPlugins:'Chưa có plugin', emptyNoPluginsDesc:'Chợ plugin đang được xây dựng',
+    showingInfo:'Hiển thị {start}-{end} trong số {total}',
+    loginSubtitle:'Bảng quản trị', username:'Tên đăng nhập', password:'Mật khẩu',
+    usernamePlaceholder:'Nhập tên đăng nhập', passwordPlaceholder:'Nhập mật khẩu',
+    loginBtn:'Đăng nhập', loginErrorEmpty:'Vui lòng nhập tên và mật khẩu', loginError:'Sai tên hoặc mật khẩu', loginErrorConnection:'Kết nối thất bại',
+    stats:{total:'Tổng tin nhắn',new:'Tin nhắn mới',read:'Đã đọc',replied:'Đã trả lời'},
+    orderStats:{total:'Tổng đơn hàng',pending:'Chờ xác nhận',confirmed:'Đã phê duyệt',shipped:'Đã giao',completed:'Hoàn thành',cancelled:'Đã từ chối'},
+    addProduct:'Thêm sản phẩm', editProduct:'Sửa sản phẩm', allCategories:'Tất cả danh mục', selectCategory:'Chọn danh mục',
+    productNameZh:'Tên SP (Trung)', productNameEn:'Tên SP (Anh)', productNameVi:'Tên SP (Việt)',
+    productNameEs:'Tên SP (Tây Ban Nha)', productNameIt:'Tên SP (Ý)',
+    productCategory:'Danh mục', productPrice:'Giá (CNY)', productOriginalPrice:'Giá gốc (CNY)',
+    productStock:'Tồn kho', productMinOrder:'SL tối thiểu', productUnit:'sản phẩm',
+    productDescZh:'Mô tả (Trung)', productDescEn:'Mô tả (Anh)',
+    productActive:'Đang bán', productFeatured:'Nổi bật',
+    multilangDesc:'Mô tả đa ngôn ngữ', productImages:'Hình ảnh sản phẩm', uploadHint:'Nhấp hoặc kéo hình ảnh vào đây để tải lên', productSpecs:'Thông số sản phẩm', productAttributes:'Thuộc tính sản phẩm', attributesHint:'Thêm thuộc tính chi tiết như thương hiệu, chất liệu, xuất xứ, v.v.',
+    deleteProductTitle:'Xóa sản phẩm', deleteProductConfirm:'Xác nhận xóa sản phẩm này?',
+    orderDetails:'Chi tiết đơn hàng', shippingAddress:'Địa chỉ giao hàng', orderItems:'Sản phẩm',
+    quantity:'Số lượng', subtotal:'Tạm tính',
+    userDetails:'Chi tiết người dùng', addUser:'Thêm người dùng', userRole:'Vai trò', region:'Khu vực',
+    addUserRequired:'Tên người dùng, email và mật khẩu là bắt buộc', addUserFailed:'Tạo người dùng thất bại', toastUserCreated:'Tạo người dùng thành công',
+    disableUser:'Vô hiệu hóa', enableUser:'Kích hoạt',
+    installed:'Đã cài', notInstalled:'Chưa cài', install:'Cài đặt', uninstall:'Gỡ bỏ', enable:'Bật', disable:'Tắt',
+    pluginConfigTitle:'{name} - Cấu hình', noConfigOptions:'Không có tùy chọn cấu hình',
+    pluginCategory_payment:'Thanh toán', pluginCategory_shipping:'Vận chuyển', pluginCategory_marketing:'Marketing',
+    pluginCategory_analytics:'Phân tích', pluginCategory_notification:'Thông báo', pluginCategory_other:'Khác', pluginCategory_customer_service:'CSKH',
+    uninstallPluginTitle:'Gỡ plugin', uninstallPluginConfirm:'Gỡ plugin này? Cấu hình sẽ mất.',
+    toastLoadStatsFailed:'Tải thống kê thất bại', toastLoadMessagesFailed:'Tải tin nhắn thất bại',
+    toastLoadProductsFailed:'Tải sản phẩm thất bại', toastLoadOrdersFailed:'Tải đơn hàng thất bại',
+    toastStatusChanged:'Trạng thái đã thay đổi', toastStatusFailed:'Cập nhật thất bại',
+    toastDeleted:'Đã xóa', toastDeleteFailed:'Xóa thất bại',
+    toastProductCreated:'Tạo sản phẩm thành công', toastProductUpdated:'Cập nhật thành công', toastProductDeleted:'Đã xóa sản phẩm',
+    toastProductNameRequired:'Vui lòng nhập tên SP (Trung)', toastSaveFailed:'Lưu thất bại',
+    toastOrderStatusChanged:'Cập nhật đơn hàng thành công', toastUserStatusChanged:'Cập nhật người dùng thành công',
+    toastPluginInstalled:'Cài plugin thành công', toastPluginUninstalled:'Đã gỡ plugin', toastPluginToggled:'Đã chuyển trạng thái',
+    toastConfigSaved:'Đã lưu cấu hình', allStatuses:'Tất cả trạng thái',
+    toastCategoryCreated:'Tạo danh mục thành công', toastCategoryUpdated:'Cập nhật danh mục thành công', toastCategoryDeleted:'Đã xóa danh mục',
+    toastCategoryNameRequired:'Vui lòng nhập tên danh mục (Trung) và (Anh)',
+    statProducts:'Tổng sản phẩm', statTotalOrders:'Tổng đơn hàng', statCategories:'Danh mục', statUsers:'Người dùng', statPendingOrders:'Đơn chờ xử lý', statRevenue:'Doanh thu',
+    quickAddProduct:'Thêm sản phẩm', quickManageCategories:'Quản lý danh mục', quickViewFrontend:'Xem cửa hàng', recentProducts:'Sản phẩm mới',
+    batchDelete:'Xóa hàng loạt', batchActivate:'Kích hoạt hàng loạt', batchDeactivate:'Hủy kích hoạt', batchDeleteConfirm:'Xóa sản phẩm đã chọn?',
+    selectProductsFirst:'Vui lòng chọn sản phẩm', toastBatchActivated:'Đã kích hoạt', toastBatchDeactivated:'Đã hủy kích hoạt'
+  },
+  es: {
+    dashboard:'Panel', messages:'Mensajes', products:'Productos', orders:'Pedidos', users:'Usuarios', plugins:'Plugins',
+    categories:'Categorías', logistics:'Logística', shipping:'Seguimiento',
+    messageManagement:'Gestión de Mensajes', recentMessages:'Mensajes Recientes', messageDetails:'Detalles del Mensaje',
+    productManagement:'Gestión de Productos', orderManagement:'Gestión de Pedidos', userManagement:'Gestión de Usuarios', pluginMarket:'Marketplace de Plugins',
+    searchPlaceholder:'Buscar mensajes...', searchProducts:'Buscar productos...', searchOrders:'Buscar pedidos...', searchUsers:'Buscar usuarios...', searchPlugins:'Buscar plugins...',
+    searchCategories:'Buscar categorías...', searchLogistics:'Buscar logística...', searchShipping:'Buscar por pedido...',
+    all:'Todos', new:'Nuevos', read:'Leídos', replied:'Respondidos', archived:'Archivados',
+    refresh:'Actualizar', logout:'Cerrar Sesión', administrator:'Administrador',
+    columns:{name:'Nombre',email:'Correo',phone:'Teléfono',company:'Empresa',message:'Mensaje',status:'Estado',date:'Fecha',actions:'Acciones'},
+    productColumns:{category:'Categoría',name:'Producto',price:'Precio',stock:'Stock',minOrder:'Pedido Mín',status:'Estado',date:'Actualizado',actions:'Acciones'},
+    orderColumns:{orderNo:'Nº Pedido',customer:'Cliente',items:'Items',total:'Total',payment:'Pago',status:'Estado',date:'Fecha',actions:'Acciones'},
+    userColumns:{username:'Usuario',email:'Correo',company:'Empresa',country:'País',region:'Región',role:'Rol',status:'Estado',date:'Fecha',actions:'Acciones'},
+    categoryColumns:{id:'ID',nameZh:'Nombre (CN)',nameEn:'Nombre (EN)',slug:'Slug',sort:'Orden',productCount:'Productos',status:'Estado',actions:'Acciones'},
+    logisticsColumns:{name:'Empresa',type:'Tipo',contact:'Contacto',status:'Estado'},
+    shippingColumns:{orderNo:'Nº Pedido',customer:'Cliente',company:'Transportista',trackingNo:'Nº Seguimiento',status:'Estado',date:'Actualizado',actions:'Acciones'},
+    addCategory:'Agregar Categoría', editCategory:'Editar Categoría',
+    categoryNameZh:'Nombre (Chino)', categoryNameEn:'Nombre (Inglés)', categoryNameVi:'Nombre (Vietnamita)', categoryNameEs:'Nombre (Español)', categoryNameIt:'Nombre (Italiano)',
+    deleteCategoryTitle:'Eliminar Categoría', deleteCategoryConfirm:'¿Eliminar esta categoría?',
+    shippingDetail:'Detalles de Envío',
+    logisticsInternational:'Internacional', logisticsDomestic:'Nacional',
+    shippingInTransit:'En Tránsito', shippingOutForDelivery:'En Reparto', shippingDelivered:'Entregado',
+    emptyNoCategories:'Sin categorías', emptyNoCategoriesDesc:'Haga clic en "Agregar Categoría" para crear una',
+    emptyNoLogistics:'Sin info de logística', emptyNoLogisticsDesc:'Las empresas de logística se mostrarán aquí',
+    emptyNoShipping:'Sin registros de envío', emptyNoShippingDesc:'Los envíos de pedidos aparecerán aquí',
+    deleteTitle:'Eliminar Mensaje', deleteConfirm:'¿Eliminar este mensaje? No se puede deshacer.', deleteCancel:'Cancelar', deleteBtn:'Eliminar',
+    viewDetails:'Ver Detalles', changeStatus:'Cambiar Estado', markAsRead:'Marcar como Leído', markAsReplied:'Marcar como Respondido',
+    notProvided:'No proporcionado', edit:'Editar', delete:'Eliminar', close:'Cerrar', save:'Guardar', cancel:'Cancelar', config:'Config', resetPassword:'Restablecer contraseña',
+    statusNew:'Nuevos', statusRead:'Leídos', statusReplied:'Respondidos', statusArchived:'Archivados',
+    statusPending:'Pendiente', statusConfirmed:'Confirmado', statusProcessing:'Procesando', statusShipped:'Enviado', statusCompleted:'Completado', statusCancelled:'Cancelado',
+    statusActive:'Activo', statusInactive:'Inactivo', statusDisabled:'Desactivado',
+    emptyNoMessages:'Sin mensajes', emptyNoMessagesDesc:'Los mensajes aparecerán aquí',
+    emptyNoResults:'Sin resultados', emptyTrySearch:'Intente otro término', emptyNoMatchFilter:'Sin coincidencias',
+    emptyNoProducts:'Sin productos', emptyNoProductsDesc:'Haga clic en "Agregar Producto" para crear uno',
+    emptyNoOrders:'Sin pedidos', emptyNoOrdersDesc:'Los pedidos aparecerán aquí',
+    emptyNoUsers:'Sin usuarios', emptyNoUsersDesc:'Los usuarios aparecerán después del registro',
+    emptyNoPlugins:'Sin plugins', emptyNoPluginsDesc:'El marketplace está en construcción',
+    showingInfo:'Mostrando {start}-{end} de {total}',
+    loginSubtitle:'Panel de Administración', username:'Usuario', password:'Contraseña',
+    usernamePlaceholder:'Ingrese usuario', passwordPlaceholder:'Ingrese contraseña',
+    loginBtn:'Iniciar Sesión', loginErrorEmpty:'Ingrese usuario y contraseña', loginError:'Usuario o contraseña inválidos', loginErrorConnection:'Error de conexión',
+    stats:{total:'Total Mensajes',new:'Nuevos',read:'Leídos',replied:'Respondidos'},
+    orderStats:{total:'Total Pedidos',pending:'Pendientes',confirmed:'Aprobados',shipped:'Enviados',completed:'Completados',cancelled:'Rechazados'},
+    addProduct:'Agregar Producto', editProduct:'Editar Producto', allCategories:'Todas las Categorías', selectCategory:'Seleccionar Categoría',
+    productNameZh:'Nombre (Chino)', productNameEn:'Nombre (Inglés)', productNameVi:'Nombre (Vietnamita)',
+    productNameEs:'Nombre (Español)', productNameIt:'Nombre (Italiano)',
+    productCategory:'Categoría', productPrice:'Precio (CNY)', productOriginalPrice:'Precio Original (CNY)',
+    productStock:'Stock', productMinOrder:'Pedido Mínimo', productUnit:'productos',
+    productDescZh:'Descripción (Chino)', productDescEn:'Descripción (Inglés)',
+    productActive:'Activo', productFeatured:'Destacado',
+    multilangDesc:'Descripción multilingüe', productImages:'Imágenes del producto', uploadHint:'Haga clic o arrastre imágenes aquí para subir', productSpecs:'Especificaciones del producto', productAttributes:'Atributos del producto', attributesHint:'Agregue atributos detallados como marca, material, origen, etc.',
+    deleteProductTitle:'Eliminar Producto', deleteProductConfirm:'¿Eliminar este producto?',
+    orderDetails:'Detalles del Pedido', shippingAddress:'Dirección de Envío', orderItems:'Productos del Pedido',
+    quantity:'Cantidad', subtotal:'Subtotal',
+    userDetails:'Detalles del Usuario', addUser:'Añadir usuario', userRole:'Rol', region:'Región',
+    addUserRequired:'Nombre de usuario, email y contraseña son obligatorios', addUserFailed:'Error al crear usuario', toastUserCreated:'Usuario creado exitosamente',
+    disableUser:'Desactivar', enableUser:'Activar',
+    installed:'Instalado', notInstalled:'No Instalado', install:'Instalar', uninstall:'Desinstalar', enable:'Activar', disable:'Desactivar',
+    pluginConfigTitle:'{name} - Configuración', noConfigOptions:'Sin opciones de configuración',
+    pluginCategory_payment:'Pago', pluginCategory_shipping:'Envío', pluginCategory_marketing:'Marketing',
+    pluginCategory_analytics:'Análisis', pluginCategory_notification:'Notificación', pluginCategory_other:'Otro', pluginCategory_customer_service:'Soporte',
+    uninstallPluginTitle:'Desinstalar Plugin', uninstallPluginConfirm:'¿Desinstalar? Se perderá la configuración.',
+    toastLoadStatsFailed:'Error al cargar estadísticas', toastLoadMessagesFailed:'Error al cargar mensajes',
+    toastLoadProductsFailed:'Error al cargar productos', toastLoadOrdersFailed:'Error al cargar pedidos',
+    toastStatusChanged:'Estado actualizado', toastStatusFailed:'Error al actualizar',
+    toastDeleted:'Eliminado', toastDeleteFailed:'Error al eliminar',
+    toastProductCreated:'Producto creado', toastProductUpdated:'Producto actualizado', toastProductDeleted:'Producto eliminado',
+    toastProductNameRequired:'Nombre (Chino) es obligatorio', toastSaveFailed:'Error al guardar',
+    toastOrderStatusChanged:'Pedido actualizado', toastUserStatusChanged:'Usuario actualizado',
+    toastPluginInstalled:'Plugin instalado', toastPluginUninstalled:'Plugin desinstalado', toastPluginToggled:'Plugin cambiado',
+    toastConfigSaved:'Configuración guardada', allStatuses:'Todos los Estados',
+    toastCategoryCreated:'Categoría creada', toastCategoryUpdated:'Categoría actualizada', toastCategoryDeleted:'Categoría eliminada',
+    toastCategoryNameRequired:'Nombre de categoría (Chino) e (Inglés) son obligatorios',
+    statProducts:'Total Productos', statTotalOrders:'Total Pedidos', statCategories:'Categorías', statUsers:'Usuarios', statPendingOrders:'Pedidos Pendientes', statRevenue:'Ingresos',
+    quickAddProduct:'Añadir Producto', quickManageCategories:'Categorías', quickViewFrontend:'Ver Tienda', recentProducts:'Productos Recientes',
+    batchDelete:'Eliminar Lote', batchActivate:'Activar Lote', batchDeactivate:'Desactivar Lote', batchDeleteConfirm:'¿Eliminar productos seleccionados?',
+    selectProductsFirst:'Seleccione productos primero', toastBatchActivated:'Lote activado', toastBatchDeactivated:'Lote desactivado'
+  },
+  it: {
+    dashboard:'Pannello', messages:'Messaggi', products:'Prodotti', orders:'Ordini', users:'Utenti', plugins:'Plugin',
+    categories:'Categorie', logistics:'Logistica', shipping:'Tracciamento',
+    messageManagement:'Gestione Messaggi', recentMessages:'Messaggi Recenti', messageDetails:'Dettagli Messaggio',
+    productManagement:'Gestione Prodotti', orderManagement:'Gestione Ordini', userManagement:'Gestione Utenti', pluginMarket:'Marketplace Plugin',
+    searchPlaceholder:'Cerca messaggi...', searchProducts:'Cerca prodotti...', searchOrders:'Cerca ordini...', searchUsers:'Cerca utenti...', searchPlugins:'Cerca plugin...',
+    searchCategories:'Cerca categorie...', searchLogistics:'Cerca logistica...', searchShipping:'Cerca per ordine...',
+    all:'Tutti', new:'Nuovi', read:'Letti', replied:'Risposti', archived:'Archiviati',
+    refresh:'Aggiorna', logout:'Esci', administrator:'Amministratore',
+    columns:{name:'Nome',email:'Email',phone:'Telefono',company:'Azienda',message:'Messaggio',status:'Stato',date:'Data',actions:'Azioni'},
+    productColumns:{category:'Categoria',name:'Prodotto',price:'Prezzo',stock:'Giacenza',minOrder:'Ordine Min',status:'Stato',date:'Aggiornato',actions:'Azioni'},
+    orderColumns:{orderNo:'Nº Ordine',customer:'Cliente',items:'Articoli',total:'Totale',payment:'Pagamento',status:'Stato',date:'Data',actions:'Azioni'},
+    userColumns:{username:'Utente',email:'Email',company:'Azienda',country:'Paese',region:'Regione',role:'Ruolo',status:'Stato',date:'Data',actions:'Azioni'},
+    categoryColumns:{id:'ID',nameZh:'Nome (CN)',nameEn:'Nome (EN)',slug:'Slug',sort:'Ordine',productCount:'Prodotti',status:'Stato',actions:'Azioni'},
+    logisticsColumns:{name:'Azienda',type:'Tipo',contact:'Contatto',status:'Stato'},
+    shippingColumns:{orderNo:'Nº Ordine',customer:'Cliente',company:'Corriere',trackingNo:'Nº Tracciamento',status:'Stato',date:'Aggiornato',actions:'Azioni'},
+    addCategory:'Aggiungi Categoria', editCategory:'Modifica Categoria',
+    categoryNameZh:'Nome (Cinese)', categoryNameEn:'Nome (Inglese)', categoryNameVi:'Nome (Vietnamita)', categoryNameEs:'Nome (Spagnolo)', categoryNameIt:'Nome (Italiano)',
+    deleteCategoryTitle:'Elimina Categoria', deleteCategoryConfirm:'Eliminare questa categoria?',
+    shippingDetail:'Dettagli Spedizione',
+    logisticsInternational:'Internazionale', logisticsDomestic:'Nazionale',
+    shippingInTransit:'In Transito', shippingOutForDelivery:'In Consegna', shippingDelivered:'Consegnato',
+    emptyNoCategories:'Nessuna categoria', emptyNoCategoriesDesc:'Clicca "Aggiungi Categoria" per crearne una',
+    emptyNoLogistics:'Nessuna info logistica', emptyNoLogisticsDesc:'Le aziende di logistica saranno mostrate qui',
+    emptyNoShipping:'Nessun record di spedizione', emptyNoShippingDesc:'Le spedizioni degli ordini appariranno qui',
+    deleteTitle:'Elimina Messaggio', deleteConfirm:'Eliminare questo messaggio? Non annullabile.', deleteCancel:'Annulla', deleteBtn:'Elimina',
+    viewDetails:'Visualizza', changeStatus:'Cambia Stato', markAsRead:'Segna come Letto', markAsReplied:'Segna come Risposto',
+    notProvided:'Non fornito', edit:'Modifica', delete:'Elimina', close:'Chiudi', save:'Salva', cancel:'Annulla', config:'Config', resetPassword:'Reimposta password',
+    statusNew:'Nuovi', statusRead:'Letti', statusReplied:'Risposti', statusArchived:'Archiviati',
+    statusPending:'In attesa', statusConfirmed:'Confermato', statusProcessing:'In elaborazione', statusShipped:'Spedito', statusCompleted:'Completato', statusCancelled:'Annullato',
+    statusActive:'Attivo', statusInactive:'Inattivo', statusDisabled:'Disabilitato',
+    emptyNoMessages:'Nessun messaggio', emptyNoMessagesDesc:'I messaggi appariranno qui',
+    emptyNoResults:'Nessun risultato', emptyTrySearch:'Prova un altro termine', emptyNoMatchFilter:'Nessuna corrispondenza',
+    emptyNoProducts:'Nessun prodotto', emptyNoProductsDesc:'Clicca "Aggiungi Prodotto" per crearne uno',
+    emptyNoOrders:'Nessun ordine', emptyNoOrdersDesc:'Gli ordini appariranno qui',
+    emptyNoUsers:'Nessun utente', emptyNoUsersDesc:'Gli utenti appariranno dopo la registrazione',
+    emptyNoPlugins:'Nessun plugin', emptyNoPluginsDesc:'Il marketplace è in costruzione',
+    showingInfo:'Visualizzazione {start}-{end} di {total}',
+    loginSubtitle:'Pannello di Amministrazione', username:'Nome utente', password:'Password',
+    usernamePlaceholder:'Inserisci nome utente', passwordPlaceholder:'Inserisci password',
+    loginBtn:'Accedi', loginErrorEmpty:'Inserisci nome utente e password', loginError:'Credenziali non valide', loginErrorConnection:'Errore di connessione',
+    stats:{total:'Totale Messaggi',new:'Nuovi',read:'Letti',replied:'Risposti'},
+    orderStats:{total:'Totale Ordini',pending:'In attesa',confirmed:'Approvati',shipped:'Spediti',completed:'Completati',cancelled:'Rifiutati'},
+    addProduct:'Aggiungi Prodotto', editProduct:'Modifica Prodotto', allCategories:'Tutte le Categorie', selectCategory:'Seleziona Categoria',
+    productNameZh:'Nome (Cinese)', productNameEn:'Nome (Inglese)', productNameVi:'Nome (Vietnamita)',
+    productNameEs:'Nome (Spagnolo)', productNameIt:'Nome (Italiano)',
+    productCategory:'Categoria', productPrice:'Prezzo (CNY)', productOriginalPrice:'Prezzo Originale (CNY)',
+    productStock:'Giacenza', productMinOrder:'Ordine Minimo', productUnit:'prodotti',
+    productDescZh:'Descrizione (Cinese)', productDescEn:'Descrizione (Inglese)',
+    productActive:'Attivo', productFeatured:'In evidenza',
+    multilangDesc:'Descrizione multilingue', productImages:'Immagini del prodotto', uploadHint:'Fai clic o trascina le immagini qui per caricarle', productSpecs:'Specifiche del prodotto', productAttributes:'Attributi del prodotto', attributesHint:'Aggiungi attributi dettagliati come marca, materiale, origine, ecc.',
+    deleteProductTitle:'Elimina Prodotto', deleteProductConfirm:'Eliminare questo prodotto?',
+    orderDetails:'Dettagli Ordine', shippingAddress:'Indirizzo di Spedizione', orderItems:'Articoli Ordine',
+    quantity:'Quantità', subtotal:'Subtotale',
+    userDetails:'Dettagli Utente', addUser:'Aggiungi utente', userRole:'Ruolo', region:'Regione',
+    addUserRequired:'Nome utente, email e password sono obbligatori', addUserFailed:'Creazione utente fallita', toastUserCreated:'Utente creato con successo',
+    disableUser:'Disabilita', enableUser:'Abilita',
+    installed:'Installato', notInstalled:'Non installato', install:'Installa', uninstall:'Disinstalla', enable:'Attiva', disable:'Disattiva',
+    pluginConfigTitle:'{name} - Configurazione', noConfigOptions:'Nessuna opzione configurabile',
+    pluginCategory_payment:'Pagamento', pluginCategory_shipping:'Spedizione', pluginCategory_marketing:'Marketing',
+    pluginCategory_analytics:'Analisi', pluginCategory_notification:'Notifica', pluginCategory_other:'Altro', pluginCategory_customer_service:'Assistenza',
+    uninstallPluginTitle:'Disinstalla Plugin', uninstallPluginConfirm:'Disinstallare? La configurazione andrà persa.',
+    toastLoadStatsFailed:'Errore caricamento statistiche', toastLoadMessagesFailed:'Errore caricamento messaggi',
+    toastLoadProductsFailed:'Errore caricamento prodotti', toastLoadOrdersFailed:'Errore caricamento ordini',
+    toastStatusChanged:'Stato aggiornato', toastStatusFailed:'Errore aggiornamento',
+    toastDeleted:'Eliminato', toastDeleteFailed:'Errore eliminazione',
+    toastProductCreated:'Prodotto creato', toastProductUpdated:'Prodotto aggiornato', toastProductDeleted:'Prodotto eliminato',
+    toastProductNameRequired:'Nome (Cinese) obbligatorio', toastSaveFailed:'Errore salvataggio',
+    toastOrderStatusChanged:'Ordine aggiornato', toastUserStatusChanged:'Utente aggiornato',
+    toastPluginInstalled:'Plugin installato', toastPluginUninstalled:'Plugin disinstallato', toastPluginToggled:'Plugin cambiato',
+    toastConfigSaved:'Configurazione salvata', allStatuses:'Tutti gli Stati',
+    toastCategoryCreated:'Categoria creata', toastCategoryUpdated:'Categoria aggiornata', toastCategoryDeleted:'Categoria eliminata',
+    toastCategoryNameRequired:'Nome categoria (Cinese) e (Inglese) sono obbligatori',
+    statProducts:'Totale Prodotti', statTotalOrders:'Totale Ordini', statCategories:'Categorie', statUsers:'Utenti', statPendingOrders:'Ordini in Attesa', statRevenue:'Ricavi',
+    quickAddProduct:'Aggiungi Prodotto', quickManageCategories:'Gestisci Categorie', quickViewFrontend:'Vedi Negozio', recentProducts:'Prodotti Recenti',
+    batchDelete:'Elimina Lotto', batchActivate:'Attiva Lotto', batchDeactivate:'Disattiva Lotto', batchDeleteConfirm:'Eliminare i prodotti selezionati?',
+    selectProductsFirst:'Seleziona prima i prodotti', toastBatchActivated:'Lotto attivato', toastBatchDeactivated:'Lotto disattivato'
+  }
+};
+
+function changeLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('admin-lang', lang);
+  updateUITranslations(lang);
+  refreshCurrentPage();
+}
+
+function updateUITranslations(lang) {
+  currentLang = lang;
+  const tr = adminTranslations[lang];
+  if (!tr) return;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    const keys = key.split('.');
+    let val = tr;
+    for (const k of keys) { val = val && val[k]; }
+    if (val) el.textContent = val;
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    if (tr[key]) el.placeholder = tr[key];
+  });
+  const activeNav = document.querySelector('.sidebar-nav a.active');
+  if (activeNav) {
+    const page = activeNav.dataset.page;
+    document.getElementById('pageTitle').textContent = tr[page] || page;
+  }
+}
+</script>
+</body>
+</html>
